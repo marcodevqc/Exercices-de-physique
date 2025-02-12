@@ -1,0 +1,176 @@
+<!-- Carte Activite -->
+<div *ngIf="activite" class="w-100 my-3 py-3 d-flex flex-row justify-content-between align-items-center border rounded">
+
+  <!-- Lien vers les détails de l'activité -->
+  <a [routerLink]="getDynamicRoute('/activite', activite.id, activite.groupeCoursId)" [queryParams]="{ redirectTo: breadcrumb}" class="w-100 d-flex flex-row justify-content-start align-items-center archive-card">
+    <!--Ajout de la numération de chaque activité.-->
+    <div class="d-flex align-items-center me-2 ms-2">
+      <app-badge-numeroter [numero]="numero"></app-badge-numeroter>
+    </div>
+    <div class="d-none d-md-inline h-5 border py-2 px-3 ms-2 me-3 rounded-circle">
+      <i class="bi bi-book fs-3"></i> <!-- Icône d'activité -->
+    </div>
+    <div class="d-flex flex-column align-items-start">
+      <span class="fs-5 fw-medium" [routerLink]="['/enseignant/groupecours', activite.groupeCoursId, 'activite', activite.id, 'exercices']">{{ activite.nom }} </span> <!-- Nom de l'activité -->
+      <small class="text-secondary">
+        Planifié le : {{ publicationActivite ? (publicationHeureActivite ? publicationActivite + ' à ' + publicationHeureActivite : publicationActivite) : 'N/A' }} |
+        Échéance le : {{ echeanceActivite ? (echeanceHeureActivite ? echeanceActivite + ' à ' + echeanceHeureActivite : echeanceActivite) : 'N/A'}}
+      </small>
+    </div>
+  </a>
+
+  <div class="btn-group">
+    <!-- Bouton pour les options d'action -->
+    <button class="border-2 border-black rounded-circle dropdown-toggle mx-2 px-2 bg-white" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-three-dots-vertical fs-3 fw-bold"></i> <!-- Icône de menu -->
+    </button>
+    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+      <li *ngIf="!showFermerActivite">
+        <button class="dropdown-item" data-bs-toggle="modal" attr.data-bs-target="#archvRecupModal{{activite.id}}">Rétablir</button>
+      </li>
+
+      <!-- Conditionally show Fermer Activité option -->
+      <li *ngIf="showFermerActivite && publicationPasse && echeanceFuture">
+        <button class="dropdown-item" (click)="openFermerModal(fermerModal, activite)">Fermer Activité</button>
+      </li>
+      <li *ngIf="estProprietaire"><a class="dropdown-item text-primary" [routerLink]="['/enseignant/activite/modifier', activite.groupeCoursId, activite.id]" [queryParams]="{ modeForm: 'modifier' }">Modifier</a></li>
+      <li *ngIf="estProprietaire"><button class="dropdown-item text-danger" data-bs-toggle="modal" attr.data-bs-target="#deleteModal{{activite.id}}">Supprimer</button></li>
+    </ul>
+  </div>
+  <!-- Modal pour supprimer l'activité -->
+  <app-delete-modal [item]="activite" [message]="'Cette activité sera supprimée: ' + activite.nom + '?'" [modalId]="'deleteModal' + activite.id" (removeItem)="deleteActiviteArchive($event)"></app-delete-modal>
+  <!-- Modal pour récupérer l'activité -->
+  <app-archive-recuperation-modal [item]="activite" [message]="'Cette activité sera rétablie: ' + activite.nom + '?'" [modalId]="'archvRecupModal' + activite.id" [modalMode]="'recuperation'" (recuItem)="recupererActiviteArchive($event)"></app-archive-recuperation-modal>
+</div>
+
+<!-- Carte Exercice -->
+<!--J'ai enlevé le px et le py pour garder la meme uniformité avec la numération des autres pages WM'-->
+<div *ngIf="exercice" class="w-100 my-3 py-3 d-flex flex-row justify-content-between align-items-center border rounded">
+  <!-- Lien vers les détails de l'exercice -->
+  <a class="w-100 d-flex flex-row justify-content-start align-items-center archive-card" (click)="openModalExercice(exercice)">
+
+    <!--Ajout de la numération de chaque activité.-->
+    <div class="d-flex align-items-center me-2 ms-2">
+      <app-badge-numeroter [numero]="numero"></app-badge-numeroter>
+    </div>
+    <div class="d-none d-md-inline h-5 border py-2 px-3 ms-2 me-3 rounded-circle">
+      <i class="bi bi-book fs-3"></i> <!-- Icône d'exercice -->
+    </div>
+    <div class="d-flex flex-column align-items-start">
+      <h3 class="fs-5 fw-medium">{{ exercice.titre }}</h3> <!-- ID de l'exercice -->
+    </div>
+  </a>
+
+  <div class="btn-group">
+    <!-- Bouton pour voir la démarche
+    <div class="me-4 d-flex flex-row justify-content-center align-items-center">
+      <div *ngIf="exercice.demarcheDisponible; else closedEye">
+        <i class="bi bi-file-earmark-excel fs-4" (click)="openModal(exercice, afficherDemarcheModal)" [class.disabled]="isModalOpen" data-bs-toggle="tooltip" data-bs-placement="left" title="Rendre la démarche non disponible"></i>
+      </div>
+      <ng-template #closedEye>
+        <i class="bi bi-file-earmark-check fs-4" (click)="openModal(exercice, afficherDemarcheModal)" [class.disabled]="isModalOpen" data-bs-toggle="tooltip" data-bs-placement="left" title="Rendre la démarche disponible"></i>
+      </ng-template>
+    </div>-->
+
+    <!-- Bouton pour les options d'action -->
+    <button *ngIf="estProprietaire" class="border-2 border-black rounded-circle dropdown-toggle mx-2 px-2 bg-white" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-three-dots-vertical fs-3 fw-bold"></i> <!-- Icône de menu -->
+    </button>
+    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+      <li *ngIf="estProprietaire"><a class="dropdown-item" [routerLink]="['/enseignant/exercice/modifier', exercice.id]">Modifier</a></li>
+      <li *ngIf="estProprietaire"><a class="dropdown-item red-text" (click)="openModal(exercice, exerciceDeleteModal)">Supprimer</a></li>
+    </ul>
+  </div>
+
+  <!-- Modal pour changer la disponibilité de la démarche -->
+  <ng-template #afficherDemarcheModal let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title" id="modal-basic-title">
+        {{ exercice.demarcheDisponible ? 'Enlever l’accès à la démarche' : 'Rendre la démarche disponible' }}
+      </h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body text-center">
+      <p>
+        {{ exercice.demarcheDisponible ? 'Voulez-vous vraiment enlever l’accès à la démarche ?' : 'Voulez-vous vraiment rendre la démarche disponible ?' }}
+      </p>
+    </div>
+    <div class="modal-footer justify-content-center">
+      <button type="button"
+              class="btn btn-primary"
+              (click)="switchDemarche()"
+              [disabled]="isModalOpen">
+        Oui
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+    </div>
+  </ng-template>
+
+  <!-- Modal pour supprimer l'exercice -->
+  <ng-template #exerciceDeleteModal let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title" id="modal-basic-title">
+        Supprimer exercice {{exercice.numeroExercice}}
+      </h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body text-center">
+      Voulez-vous vraiment supprimer l'exercice ?
+    </div>
+    <div class="modal-footer justify-content-center">
+      <button type="button"
+              class="btn btn-danger"
+              (click)="deleteExercice()"
+              [disabled]="isModalOpen">
+        Supprimer
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+    </div>
+  </ng-template>
+</div>
+
+<div *ngIf="isModalExerciceOpen" class="modal-overlay" (click)="closeModalExercice()"></div>
+
+<!-- Modal pour afficher les détails de l'exercice -->
+<div *ngIf="isModalExerciceOpen" class="modal show d-block" tabindex="-1" role="dialog" aria-labelledby="exerciceDetailsTitle" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header justify-content-between align-items-center border-bottom-0">
+        <h4 class="modal-title fw-bold" id="exerciceDetailsTitle">
+          {{ exercice.titre }}
+        </h4>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closeModalExercice()"></button>
+      </div>
+      <div class="modal-body">
+        <h6 class="fw-bold">Énoncé:</h6>
+        <p class="text-muted" [innerHTML]="exercice.enonceAffichage"></p>
+
+        <div *ngFor="let question of exercice.questions; let i = index" class="mb-4">
+          <strong>Question {{ getAlphabeticIndex(i) }}:</strong>
+          <p class="mb-1">Énoncé: <span [innerHTML]="question.enonceAffichage"></span></p>
+          <!-- TODO: Show answers here -->
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center border-top-0">
+        <button type="button" class="btn btn-primary px-4 py-2" (click)="closeModalExercice()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal pour afficher loption fermer activité -->
+<ng-template #fermerModal let-modal let-activity="activite">
+  <div class="modal-header justify-content-center text-center">
+    <h5 class="modal-title">Fermer l'activité "{{ activite.nom }}"</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body text-center">
+    <p>Voulez-vous vraiment fermer l'activité "{{ activite.nom }}" ?</p>
+    <p>Les étudiants ne pourront plus soumettre des réponses.</p>
+  </div>
+  <div class="modal-footer justify-content-center">
+    <button type="button" class="btn btn-danger" (click)="fermerActivite(activite, modal)">Fermer</button>
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+  </div>
+</ng-template>

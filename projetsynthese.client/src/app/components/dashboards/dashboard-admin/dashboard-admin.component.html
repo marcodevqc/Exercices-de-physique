@@ -1,0 +1,82 @@
+<div class="container">
+  <h1 class="mt-3 mb-3 text-primary" id="titre-accueil">Accueil</h1>
+</div>
+<!-- Conteneur principal pour centrer les cartes -->
+<div class="container d-flex justify-content-center" id="container-principal">
+  
+  
+  <!-- Ligne de cartes centrées -->
+  <div class="row justify-content-center">
+
+    <!--GROUPES-->
+    <div class="col-md-4 col-12 mb-3">
+      <div class="card shadow" (click)="onClickCarteGroupes()" id="carte-groupe">
+        <div class="row g-0">
+          <div class="col-md-8">
+            <div class="card-body">
+              <p class="h4 card-title icon-color">Groupe(s)</p>
+              <p class="card-text text-primary border-top border-dark pt-2">Nombre de groupes actifs: <span class="fw-bold text-dark">{{adminStatistics.groupesCours.actifs}}</span></p>
+              <p class="card-text text-primary">Nombre de groupes archivés: <span class="fw-bold text-dark">{{adminStatistics.groupesCours.archives}}</span></p>
+              <p class="card-text text-primary">Total: <span class="fw-bold text-dark">{{adminStatistics.groupesCours.total}}</span></p>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex justify-content-end align-items-center">
+            <i class="bi bi-people-fill me-3 icon-color"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enseignants -->
+    <div class="col-md-4 col-12 mb-3">
+      <div class="card shadow" (click)="onClickCarteEnseignants()" id="carte-enseignants">
+        <div class="row g-0">
+          <div class="col-md-8">
+            <div class="card-body">
+              <p class="h4 card-title icon-color">Enseignant(s)</p>
+              <p class="card-text text-primary border-top border-dark pt-2">Nombre d'enseignants actifs: <span class="fw-bold text-dark">{{adminStatistics.enseignants.total}}</span></p>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex justify-content-end align-items-center">
+            <i class="bi bi-person-workspace me-3 icon-color"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Eleves-->
+    <div class="col-md-4 col-12 mb-3">
+      <div class="card shadow" (click)="onClickCarteEtudiants()" id="carte-eleves">
+        <div class="row g-0">
+          <div class="col-md-8">
+            <div class="card-body">
+              <p class="h4 card-title icon-color">Étudiant(s)</p>
+              <p class="card-text text-primary border-top border-dark pt-2">Nombre d'étudiants actifs: <span class="fw-bold text-dark">{{adminStatistics.etudiants.total}}</span></p>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex justify-content-end align-items-center">
+            <i class="bi bi-person-fill me-3 icon-color"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Roles-->
+    <div class="col-md-4 col-12 mb-3 h-100">
+      <div class="card shadow" (click)="onClickCarteRoles()" id="carte-groupe">
+        <div class="row g-0">
+          <div class="col-md-8">
+            <div class="card-body">
+              <p class="h4 card-title icon-color">Rôles</p>
+              <p class="card-text text-primary border-top border-dark pt-2">Nombre d'administrateurs: <span class="fw-bold text-dark">{{adminStatistics.administrateurs.total}}</span></p>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex justify-content-end align-items-center">
+            <i class="bi bi-person-fill-gear me-3 icon-color"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

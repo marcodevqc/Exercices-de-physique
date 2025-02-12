@@ -1,0 +1,57 @@
+<div ngbAccordion id="{{ activite?.id }}" class="container-fluid my-2">
+  <!-- Chaque activité est représentée par un élément d'accordéon -->
+  <div ngbAccordionItem class="w-100">
+
+    <!-- En-tête de l'accordéon qui contient le bouton pour ouvrir/fermer -->
+    <div ngbAccordionHeader class="w-100">
+      <!-- Bouton pour ouvrir/fermer l'accordéon. La classe CSS change en fonction de l'état ouvert/fermé -->
+      <button ngbAccordionButton class="activite-accordion" (click)="ouvrirAccordeon(activite!.id)">
+        <div class="">
+          <app-badge-numeroter [numero]="numero"></app-badge-numeroter>
+        </div>
+        <div class="d-flex flex-row justify-content-center align-items-center">
+
+          <!-- Bouton avec les trois points verticaux pour représenter des actions supplémentaires -->
+          <button class="d-none d-md-block rounded-circle mx-4 px-2 bg-white" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-book fs-3 fw-bold"></i>
+          </button>
+
+          <!-- Nom de l'activité affiché dans un titre. La taille de police change selon l'état de l'accordéon -->
+          <div class="ms-1 px-1">
+            <h2 [ngClass]="{'fs-2': isOpen === activite!.id, 'fs-4': isOpen !== activite!.id}" class="fw-medium">{{ activite?.nom }}</h2>
+            <!-- Affiche la date de publication seulement lorsque l'accordéon est ouvert -->
+            <span [ngClass]="{'d-none': isOpen === activite!.id}" class="fs-6 text-secondary">Publié le : {{ publicationActivite ? publicationActivite : 'N/A' }}</span>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Contenu de l'accordéon qui se plie et déplie -->
+    <div ngbAccordionCollapse class="container-fluid">
+      <div ngbAccordionBody class="container-fluid d-flex flex-column justify-content-center align-items-center accordion-body border-top">
+
+        <!-- Section avec des informations supplémentaires sur l'activité, telles que l'auteur et la date de publication -->
+        <div class="ajout-accordion-body-head p-2 d-flex flex-row justify-content-between align-items-center border-bottom border-secondary">
+          <div class="d-flex flex-column justify-content-start align-items-start py-1 text-secondary">
+            <span>Publié le : {{ publicationActivite ? publicationActivite : 'N/A' }}</span>
+            <span>Auteur(e): {{activite?.auteur?.prenom}} {{activite?.auteur?.nom}}</span>
+          </div>
+          <h3 class="fw-medium fs-2">SN{{ sn }}</h3>
+        </div>
+
+        <!-- Cartes des exercices associés à l'activité -->
+        <div class="ajout-accordion-body my-2 d-flex flex-column justify-content-center">
+          <ng-container *ngIf="activite?.exercices; else aucunExercice"></ng-container>
+          <!-- Boucle à travers les exercices de l'activité et affiche chaque exercice sous forme de carte -->
+          <app-exercice-carte *ngFor="let exercice of activite!.exercices; let i = index" [numero]="exercice.numeroExercice ?? 0" [exercice]="exercice"></app-exercice-carte>
+          <ng-template #aucunExercice>
+            <span class="mx-auto my-4 fs-6 fw-light text-secondary">Aucun exercice</span>
+          </ng-template>
+        </div>
+
+        <!-- Lien pour ajouter une nouvelle activité, affiché seulement si l'URL contient 'ajouter' -->
+        <a [routerLink]="['/enseignant/groupecours/ajouter/activite', groupeId, activite?.id]" class="btn btn-primary">Ajouter activité</a>
+      </div>
+    </div>
+  </div>
+</div>

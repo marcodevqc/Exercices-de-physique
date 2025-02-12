@@ -1,0 +1,53 @@
+<div class="container shadow-lg"
+     [ngClass]="{'bg-light-empty': groupeCoursStats.length < 1}"
+     style="border-radius: 1rem; padding: 2rem;">
+  <h2 class="text-start text-primary fw-bold">Groupe(s)</h2>
+
+  <!-- Affichage des groupes ou message si aucun groupe -->
+  <div *ngIf="groupeCoursStats.length > 0; else noGroupsMessage" class="scroll-container d-flex align-items-center justify-content-around py-4">
+
+    <!-- Liste des groupes -->
+    <div #scrollContent class="scroll-content">
+      <ng-container *ngFor="let groupe of groupeCoursStats">
+
+        <!-- Affichage diagramme si toutes les stats ne sont pas 0 -->
+        <ng-container *ngIf="!valeursDefaut(groupe.stats); else statsNonValide">
+          <app-diagramme (click)="activiteDetails(groupe.id)"
+                         class="border-end"
+                         *ngIf="groupe.seriesData"
+                         [titleText]="groupe.groupeNom"
+                         [diagramSize]="'125px'"
+                         [dataLabelColor]="'#b36862'"
+                         [dataLabelFontWeight]="'bold'"
+                         [dataLabelTextOutline]="'none'"
+                         [seriesName]="'nombre'"
+                         [seriesType]="'pie'"
+                         [seriesData]="groupe.seriesData"></app-diagramme>
+        </ng-container>
+
+        <!-- Affichage de message si aucune statistique -->
+        <ng-template #statsNonValide>
+          <div class="d-flex flex-column align-items-center border-end" id="message_diagram" (click)="activiteDetails(groupe.id)">
+            <div>
+              <p class="h5 fw-bold">{{groupe.groupeNom}}</p>
+            </div>
+            <div class="mt-3" style="max-width: 18rem;">
+              <p class="text-dark fw-bold text-decoration-underline">Vous ne possédez aucune statistique pour ce groupe</p>
+            </div>
+          </div>
+        </ng-template>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Message d'alerte si aucun groupe -->
+  <ng-template #noGroupsMessage>
+    <div class="d-flex flex-column justify-content-center align-items-center vh-100">
+      <div class="alert alert-info text-center w-75 shadow-sm" role="alert" style="border-radius: 1rem;">
+        <i class="bi bi-info-circle-fill me-2 fs-3"></i>
+        <p class="h5 m-0">Aucun groupe à afficher pour le moment.</p>
+      </div>
+      <p class="text-muted mt-3">Contactez votre enseignant pour rejoindre un groupe ou attendre l'attribution.</p>
+    </div>
+  </ng-template>
+</div>

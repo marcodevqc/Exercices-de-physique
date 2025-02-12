@@ -1,0 +1,57 @@
+.bar-diagram {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  gap: 1px;
+  border-radius: 50vh;
+}
+
+.bar-diagram-item {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+  .bar-diagram-item:first-child {
+    border-radius: 50vh 0 0 50vh;
+  }
+  .bar-diagram-item:last-child {
+    border-radius: 0 50vh 50vh 0;
+  }
+  .bar-diagram-item:first-child:last-child {
+    border-radius: 50vh;
+  }
+
+
+/* tooltip styles (code modifier de Copilot) */
+.tool-tip {
+  visibility: hidden;
+  background-color: white;
+  box-shadow: 1px 2px 8px rgb(0,0,0,0.5);
+  color: black;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 5px); /* Positionne le tooltip au-dessus de l'élément  */
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+  /* petite fleche qui pointe vers le bas (ne peut pas avoir de border) */
+  .tool-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: white transparent transparent transparent;
+  }
+
+*:hover > .tool-tip {
+  visibility: visible;
+  opacity: 1;
+}

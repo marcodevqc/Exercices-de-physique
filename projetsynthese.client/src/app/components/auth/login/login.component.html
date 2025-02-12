@@ -1,0 +1,67 @@
+<div class="position-relative h-100 d-flex flex-column justify-content-center align-items-center">
+  <div class="position-absolute top-0 start-0 p-4">
+    <h1 class="fs-4 fw-light">Exercices de Physique</h1>
+  </div>
+  <div class="container-fluid h-100 d-flex flex-column justify-content-center align-items-center">
+    <div class="w-100 my-4 d-flex flex-column justify-content-center align-items-center">
+      <h2 class="display-1 fw-bold">Connexion</h2>
+    </div>
+
+    <div class="alert alert-danger" role="alert" *ngIf="loginMessage">
+      {{ loginMessage }}
+    </div>
+
+    <form class="d-flex flex-column justify-content-center align-items-center form-connection form-container" (ngSubmit)="onSubmit()">
+      <div class="container-fluid mb-4">
+        <!-- Form de connection -->
+        <div class="mb-3 text-start">
+          <label for="number" class="form-label fs-6 fw-light w-100">Numéro</label>
+          <input type="text" class="form-control p-2" id="number" name="number" [(ngModel)]="login.number">
+          <span *ngIf="numberMessage" class="text-danger small">{{ numberMessage }}</span>
+        </div>
+
+        <div class="mb-3 text-start">
+          <label for="password" class="form-label fs-6 fw-light w-100">Mot de passe</label>
+          <input type="password" class="form-control p-2" id="password" name="password" [(ngModel)]="login.password">
+          <span *ngIf="passwordMessage" class="text-danger small">{{ passwordMessage }}</span>
+        </div>
+
+        <div class="text-start d-flex justify-content-between">
+          <label for="rememberMe" class="form-label fs-6 fw-light w-100"><input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe" [(ngModel)]="login.rememberMe" /> Mémoriser</label>
+
+          <!--Page non configuré pour la version finale-->
+          <!--<a class="fs-6 fw-light" routerLink="/forgot-password" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Mot de passe oublié ?</a>-->
+
+        </div>
+
+        <!--LES FONCTIONNALITÉS POUR SE CONNECTER AVEC GOOGLE ET MICROSOFT N'ONT PAS ÉTÉ DÉVELOPPÉES ->  CODE LAISSÉ COMMENTÉ POUR DES PROCHAINES MISES À JOUR-->
+        <!-- Séparateur -->
+        <!--<div class="connection-separateur border border-secondary"></div>-->
+        <!-- Connection Google/Microsoft -->
+        <!--<div class="container-fluid h-100 d-flex gap-3 flex-column justify-content-center justify-content-lg-around align-items-center">
+          <a routerLink="/login" class="d-flex gap-3 flex-row justify-content-around align-items-center p-2 bg-white text-black rounded border border-secondary bouton-connection-sso mb-0">
+            <i class="bi bi-google fs-3 ms-5"></i>
+            <span class="me-5">Connexion avec Google</span>
+          </a>
+          <a routerLink="/login" class="d-flex gap-3 flex-row justify-content-around align-items-center p-2 bg-white text-black rounded border border-secondary bouton-connection-sso mb-0">
+            <i class="bi bi-microsoft fs-3 ms-5"></i>
+            <span class="me-5">Connexion avec Microsoft</span>
+          </a>
+        </div>-->
+      </div>
+
+      <!-- Bouton de connection -->
+      <div class="container-fluid d-flex justify-content-center">
+        <button type="submit" class="btn btn-primary p-2 mt-4 bouton-connection">Connexion</button>
+      </div>
+
+    </form>
+
+    <div class="container-fluid my-4 fs-6 fw-light d-flex flex-row justify-content-center align-content-center">
+      <p>Vous n'avez pas de compte ? </p>
+      <span>
+        <a class="mx-2 fw-medium" routerLink="/register" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Nouveau compte</a>
+      </span>
+    </div>
+  </div>
+</div>

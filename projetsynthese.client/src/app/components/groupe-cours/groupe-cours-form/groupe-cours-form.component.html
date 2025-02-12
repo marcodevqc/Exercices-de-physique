@@ -1,0 +1,143 @@
+<div class="container-fluid mt-4">
+  <!-- Breadcrumbs pour la navigation -->
+  <div class="container-fluid text-center p-2">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <!-- Lien vers l'affichage du groupe de cours avec son ID -->
+        <li class="breadcrumb-item">
+          <a [routerLink]="['/enseignant/mesgroupes']">Mes groupes</a>
+        </li>
+        <!-- Affichage du nom de l'activité courante -->
+        <li class="breadcrumb-item active" aria-current="page">{{ isEditMode ? 'Modifier un groupe' : 'Créer un groupe' }}</li>
+      </ol>
+    </nav>
+  </div>
+  <div class="container-fluid text-center">
+    <h2 class="display-5 pb-2 mb-4 fw-medium">{{ isEditMode ? 'Modifier un groupe' : 'Créer un groupe' }}</h2>
+  </div>
+  <div class="card p-4" style="max-width: 600px; margin: auto;">
+    <form [formGroup]="groupeCoursForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Champ pour le nom du groupe -->
+      <div class="form-group">
+        <label for="nom">Nom du groupe:</label>
+        <input id="nom"
+               formControlName="nom"
+               class="form-control"
+               placeholder="Entrez le nom du groupe"
+               [ngClass]="{ 'is-invalid': submitted && groupeCoursForm.get('nom')?.invalid }" />
+        <div *ngIf="submitted && groupeCoursForm.get('nom')?.errors" class="invalid-feedback">
+          <div *ngIf="groupeCoursForm.get('nom')?.errors?.['required']">Le nom du groupe est requis.</div>
+          <div *ngIf="groupeCoursForm.get('nom')?.errors?.['minlength']">Le nom doit comporter au moins 3 caractères.</div>
+        </div>
+      </div>
+      <br />
+
+      <!-- Champ pour le code du cours -->
+      <div class="form-group">
+        <label for="code">Code du cours:</label>
+        <input id="code"
+               formControlName="code"
+               class="form-control"
+               placeholder="Entrez le code du cours"
+               [ngClass]="{ 'is-invalid': submitted && groupeCoursForm.get('code')?.invalid }">
+        <div *ngIf="submitted && groupeCoursForm.get('code')?.errors" class="invalid-feedback">
+          <div *ngIf="groupeCoursForm.get('code')?.errors?.['required']">Le code du cours est requis.</div>
+        </div>
+      </div>
+      <br />
+
+      <div class="mb-3">
+        <label for="numgroupe" class="form-label">Numéro du groupe</label>
+        <input type="number" id="numgroupe" class="form-control" formControlName="numgroupe" min="1">
+        <div *ngIf="groupeCoursForm.get('numgroupe')?.touched && groupeCoursForm.get('numgroupe')?.invalid" class="text-danger">
+          <div *ngIf="groupeCoursForm.get('numgroupe')?.errors?.['required']">
+            Le numéro de groupe est requis.
+          </div>
+          <div *ngIf="groupeCoursForm.get('numgroupe')?.errors?.['min']">
+            Le numéro de groupe doit être supérieur à 0.
+          </div>
+        </div>
+      </div>
+
+      <!-- Champ pour le campus -->
+      <div class="form-group">
+        <label for="campus">Campus:</label>
+        <select id="campus"
+                formControlName="campus"
+                class="form-control"
+                [ngClass]="{ 'is-invalid': submitted && groupeCoursForm.get('campus')?.invalid }">
+          <option value="" disabled hidden>Sélectionnez un campus</option>
+          <option *ngFor="let campus of campusList" [value]="campus">{{ campus }}</option>
+        </select>
+        <div *ngIf="submitted && groupeCoursForm.get('campus')?.errors" class="invalid-feedback">
+          <div *ngIf="groupeCoursForm.get('campus')?.errors?.['required']">Le campus est requis.</div>
+        </div>
+      </div>
+      <br />
+
+      <!-- Champ pour le niveau du groupe (SN) -->
+      <div class="form-group">
+        <label for="sn">Niveau du groupe:</label>
+        <select id="sn"
+                formControlName="sn"
+                class="form-control"
+                [ngClass]="{ 'is-invalid': submitted && groupeCoursForm.get('sn')?.invalid }">
+          <option value="">Sélectionnez un niveau</option>
+          <option value="1">SN1</option>
+          <option value="2">SN2</option>
+          <option value="3">SN3</option>
+        </select>
+        <div *ngIf="submitted && groupeCoursForm.get('sn')?.errors" class="invalid-feedback">
+          <div *ngIf="groupeCoursForm.get('sn')?.errors?.['required']">Vous devez sélectionner un SN.</div>
+        </div>
+      </div>
+      <br />
+
+      <!-- Lien field (only for editing) -->
+      <div class="form-group" *ngIf="isEditMode">
+        <label for="lien">Code d'invitation:</label>
+        <div class="input-group">
+          <input id="lien"
+                 formControlName="lien"
+                 class="form-control"
+                 placeholder="Lien du groupe"
+                 readonly /> <!-- Make it read-only -->
+          <button type="button" class="btn btn-outline-secondary" (click)="regenerateLien()">Régénérer</button>
+        </div>
+      </div>
+
+      <!-- Button group -->
+      <div class="button-group mt-4">
+        <button type="submit" id="liveToastBtn" class="btn btn-primary btn-m">
+          {{ isEditMode ? 'Modifier' : 'Créer' }}
+        </button>
+        <button type="button" (click)="closeLienModal()" class="btn btn-secondary">
+          Annuler
+        </button>
+      </div>
+
+      <!-- Composant de modal pour afficher le message de succès -->
+      <app-sucess-modal [message]="successMessage"></app-sucess-modal>
+
+    </form>
+  </div>
+</div>
+
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': showLienModal, 'd-none': !showLienModal}">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Code d'invitation du groupe</h5>
+        <button type="button" class="btn-close" (click)="closeLienModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p>Le code d'invitation de votre groupe est : <strong>{{ currentLien }}</strong></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeLienModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showLienModal"></div>

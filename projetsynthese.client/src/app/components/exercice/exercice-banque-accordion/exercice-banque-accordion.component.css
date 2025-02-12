@@ -1,0 +1,52 @@
+.accordion {
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.exercice-accordion:focus, .exercice-accordion:active, .accordion-body:active, .exercice-accordion::selection, .exercice-accordion::after {
+  outline: none;
+  outline-color: transparent;
+  background-color: white;
+  color: black;
+}
+
+.activite-container::after, .activite-container::before {
+  border: 1px solid black;
+}
+
+.accordion-dropdown-toggle::after {
+  display: none;
+}
+
+.accordion-wrapper, .accordion-wrapper::after {
+  border: none;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: white;
+  box-shadow: none;
+  color: black;
+}
+
+.ajout-accordion-body-head {
+  width: 100%;
+}
+
+.ajout-accordion-body {
+  width: 100%;
+}
+
+@media screen and (min-width: 768px) {
+  .ajout-accordion-body-head {
+    width: 75%;
+  }
+
+  .ajout-accordion-body {
+    width: 75%;
+    padding: 2em;
+  }
+}

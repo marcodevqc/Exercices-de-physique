@@ -1,0 +1,16 @@
+::ng-deep .safe-html-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 5px;
+  margin: 10px auto;
+}
+
+
+::ng-deep .safe-html-content  {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 5px;
+  margin: 10px auto;
+}

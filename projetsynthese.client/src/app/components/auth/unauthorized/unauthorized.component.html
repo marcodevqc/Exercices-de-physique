@@ -1,0 +1,8 @@
+<div class="unauthorized-page d-flex justify-content-center align-items-center vh-100">
+  <div class="text-center p-4 border rounded shadow-lg bg-light">
+    <h1 class="display-4 text-danger mb-3">Accès Refusé</h1>
+    <p class="lead mb-4">Vous n'avez pas la permission d'accéder à cette page.</p>
+    <!-- Redirect selon le role de l'utilisateur -->
+    <a [routerLink]="redirectUrl" class="btn btn-primary">Retour à l'accueil</a>
+  </div>
+</div>

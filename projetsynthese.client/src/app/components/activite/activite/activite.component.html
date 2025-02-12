@@ -1,0 +1,82 @@
+<!---->
+<div class="d-flex" style="height">
+  <!-- Side Navigation -->
+  <nav id="sidebar" class="bg-light bg-gradient text-center border-right" style="width: auto; flex-shrink: 0;" *ngIf="activite">
+    <div class="sidebar-header p-2 border-bottom border-dark ">
+      <h1 class="h5">Exercices</h1> <!--TODO AJOUTER UN PAGE AVEC DES CARTES ET TOUTES LES EXERCICES  //VOIR AVEC PROF SI NÉSSÉSAIRE-->
+      <h2 class="h5">
+        {{ statusActivite?.nbQuestionReussi }}/{{ statusActivite?.nbQuestionTotal }}
+      </h2>
+    </div>
+    <ul class="list-unstyled">
+      <!-- Itéraire à travers le status d'exercice'-->
+      <li *ngFor="let status of statusActivite?.exercicesStatus"
+          class="exercice-item border-bottom border-dark justify-content-between align-items-center"
+          (click)="selectExercice(status.exerciceId)">
+
+        <!-- Numero exercice, nombre de question complete et total-->
+        <a class="d-flex text-dark text-decoration-none">
+          <span class="numero-exercice me-3 fw-bold">
+            #{{ getExerciceById(status.exerciceId)?.numeroExercice }}
+          </span>
+          <span class="question-stats">
+            {{ status.nbQuestionReussi }}/{{ status.nbQuestionTotal }}
+          </span>
+
+          <!-- Icon du status -->
+          <span class="ms-2">
+            <!-- Réussi -->
+            <i *ngIf="status.exerciceStatus === InstanceStatus.Reussi" class="bi bi-check-circle text-success"></i>
+
+            <!-- En cours -->
+            <i *ngIf="status.exerciceStatus === InstanceStatus.EnCours" class="bi bi-circle text-primary"></i>
+
+            <!-- À faire -->
+            <i *ngIf="status.exerciceStatus === InstanceStatus.AFaire" class="bi bi-circle"></i>
+          </span>
+        </a>
+
+      </li>
+    </ul>
+  </nav>
+  <!--main-->
+  <div class="container-fluid" style="flex-grow: 1;">
+    <div class="row">
+      <!--exercices-->
+      <div id="separateur" class="col-md-5 activite-section">
+        <app-exercice [exerciceSelectionner]="exerciceSelectionner" [exerciceInstanceSelectionner]="exerciceInstanceSelectionner" [activiteNom]="activite?.nom"></app-exercice>
+      </div>
+
+      <!-- Splitter (ligne de séparation déplaçable) -->
+      <div class="splitter" (mousedown)="onMouseDown($event)"></div>
+
+      <!--Questions -->
+      <div class="col-md-7 questions-section bg-light">
+        <div class="questions-content">
+          <app-question-liste [activiteId]="activiteId" [isDateEcheanceInPast]="isDateEcheanceInPast" [questions]="exerciceSelectionner?.questions"
+                              [exerciceInstance]="exerciceInstanceSelectionner" [exerciceSelectionner]="exerciceSelectionner"></app-question-liste>
+        </div>
+        <div *ngIf="exerciceSelectionner && getQuestionsFiniExercice(exerciceSelectionner.id) === exerciceSelectionner.questions.length && !isDateEcheanceInPast"
+             class="d-flex ms-4 mt-5 mb-3">
+          <button (click)="openActionModal(exerciceSelectionner)" class="btn btn-primary btn-lg">Recommencer l'exercice</button>
+        </div>
+
+      </div>
+    </div>
+
+    <app-dual-action-modal [item]="selectedExercice"
+                           [titre]="'Recommencer l\'exercice'"
+                           [message]="'Voulez-vous vraiment recommencer l\'exercice?'"
+                           [modalId]="'deleteExerciceModal'"
+                           [button_left_class_type]="'btn-secondary'"
+                           [button_right_class_type]="'btn-primary'"
+                           [button_left_titre]="'Annuler'"
+                           [button_right_titre]="'Confirmer'"
+                           (button_left_action)="closeModal()"
+                           (button_right_action)="creerNouvelleInstanceExercice($event)">
+    </app-dual-action-modal>
+  </div>
+</div>
+
+<!-- Inclure le composant modal -->
+<app-image-modal [imgSrc]="selectedImage" [modalId]="'imageModal'"></app-image-modal>

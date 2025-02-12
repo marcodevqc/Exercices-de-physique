@@ -1,0 +1,166 @@
+<div class="groupe-cours container-fluid mt-4">
+  <!-- Breadcrumbs pour la navigation -->
+  <div class="container-fluid text-center p-2">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <!-- Lien vers l'affichage du groupe de cours avec son ID -->
+        <li class="breadcrumb-item">
+          <a *ngIf="groupe" [routerLink]="['/enseignant/groupecours/afficher', groupe.id]">
+            {{ groupe.code }} - {{ groupe.numgroupe }}
+          </a>
+          <a *ngIf="!groupe && activite" [routerLink]="['/enseignant/mon-historique']">Mon historique</a>
+        </li>
+        <!-- Lien vers l'ajout d'une activité pour le groupe de cours -->
+        <li *ngIf="modeFormulaire !== 'modifier'" class="breadcrumb-item">
+          <a [routerLink]="['/enseignant/groupecours/ajouter/activite', groupe?.id]">
+            Ajouter activité
+          </a>
+        </li>
+        <!-- Affichage du nom de l'activité courante -->
+        <li class="breadcrumb-item active" aria-current="page">{{ modeFormulaire == 'creer' ? 'Créer activité' : modeFormulaire == 'modifier' ? 'Modifier activité' : activite?.nom }}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <!-- Section principale avec le contenu de l'activité -->
+  <div class="container border rounded p-3">
+    <!-- Titre de l'activité -->
+    <h1 class="text-center">{{ modeFormulaire == 'creer' ? 'Créer activité' : modeFormulaire == 'modifier' ? 'Modifier activité' : 'Ajouter une activité' }}</h1>
+
+    <div *ngIf="errors && errors.length > 0" class="alert alert-danger mt-3">
+      <ul class="mb-0">
+        <li *ngFor="let error of errors">{{ error }}</li>
+      </ul>
+    </div>
+
+    <form [formGroup]="activityForm" (ngSubmit)="submitActivite()" novalidate>
+      <!-- Nom Field -->
+      <div class="mb-3">
+        <label for="nom" class="form-label">Nom *</label>
+        <input id="nom" formControlName="nom" type="text" class="form-control" [ngClass]="{ 'is-invalid': isSubmitted && activityForm.get('nom')?.invalid }" />
+        <div *ngIf="activityForm.get('nom')?.invalid && activityForm.get('nom')?.touched" class="text-danger">
+          <div *ngIf="activityForm.get('nom')?.hasError('required')" id="nom-required">Le nom est requis.</div>
+          <div *ngIf="activityForm.get('nom')?.hasError('minlength')" id="nom-minlength">Le nom doit contenir au moins 3 caractères.</div>
+          <div *ngIf="activityForm.get('nom')?.hasError('whitespace')" id="nom-whitespace">Le nom ne peut pas être vide ou constitué uniquement d'espaces.</div>
+        </div>
+      </div>
+
+      <!-- Description Field -->
+      <div class="mb-3">
+        <label for="description" class="form-label">Description *</label>
+        <textarea id="description" formControlName="description" class="form-control" [ngClass]="{ 'is-invalid': isSubmitted && activityForm.get('description')?.invalid }"></textarea>
+        <div *ngIf="activityForm.get('description')?.invalid && activityForm.get('description')?.touched" class="text-danger">
+          <div *ngIf="activityForm.get('description')?.hasError('required')" id="description-required">La description est requise.</div>
+          <div *ngIf="activityForm.get('description')?.hasError('minlength')" id="description-minlength">La description doit contenir au moins 3 caractères.</div>
+          <div *ngIf="activityForm.get('description')?.hasError('whitespace')" id="description-whitespace">La description ne peut pas être vide ou constituée uniquement d'espaces.</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="datePublication" class="form-label">Date de publication</label>
+        <!-- Champ pour la date de publication -->
+        <input type="date" id="datePublication" class="form-control" formControlName="datePublication" (change)="onDateChange()" />
+        <!-- Champ pour l'heure de publication -->
+        <label for="publicationTime" class="form-label mt-2">Heure de publication</label>
+        <input type="time" id="publicationTime" class="form-control" formControlName="publicationTime" (change)="onDateChange()"/>
+        <!-- Message d'erreur si la date de publication est dans le passé -->
+        <div *ngIf="!isPublicationDateValid" class="text-danger">
+          La date de publication ne peut pas être antérieure à la date actuelle
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="dateEcheance" class="form-label">Date finale d'échéance</label>
+        <!-- Champ pour la date d'échéance -->
+        <input type="date" id="dateEcheance" class="form-control" formControlName="dateEcheance" (change)="onDateChange()" />
+        <!-- Champ pour l'heure d'échéance -->
+        <label for="echeanceTime" class="form-label mt-2">Heure d'échéance</label>
+        <input type="time" id="echeanceTime" class="form-control" formControlName="echeanceTime" (change)="onDateChange()" />
+        <!-- Message d'erreur si la date d'échéance est incorrecte -->
+        <div *ngIf="!isEcheanceDateValid" class="text-danger">
+          La date d'échéance doit être dans le futur et postérieure à la date de publication.
+        </div>
+      </div>
+
+      <!-- Publique Checkbox -->
+      <div class="d-flex align-items-center mt-4">
+        <input id="publique"
+               type="checkbox"
+               formControlName="publique"
+               class="form-check-input" />
+        <label for="publique" class="form-check-label ms-2">Publique</label>
+
+        <!-- Tooltip -->
+        <span class="ms-2 text-primary tooltip-icon"
+              ngbTooltip="Rendez votre activité publique aux autres enseignants"
+              style="vertical-align: middle;">
+          <i class="bi bi-info-circle" style="font-size: 1.5rem;"></i>
+        </span>
+      </div>
+
+      <div *ngIf="modeFormulaire == 'ajouter'">
+        <h2 class="mt-4">Liste d'exercices</h2>
+        <!-- Accordéon pour les exercices -->
+        <div class="accordion" id="exerciceAccordion">
+          <div *ngIf="exercicesFiltre.length <= 0" class="container-fluid d-flex flex-row justify-content-center align-items-center">
+            <p class="text-secondary fw-light">Ajouté des exercices</p>
+          </div>
+          <div class="accordion-item" *ngFor="let exercice of exercicesFiltre">
+            <!-- Titre de l'exercice dans l'accordéon -->
+            <h2 class="accordion-header" [id]="'heading' + exercice.id">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#collapse' + exercice.id" aria-expanded="false" [attr.aria-controls]="'collapse' + exercice.id">
+                {{ exercice.titre }}
+              </button>
+            </h2>
+            <!-- Contenu de l'exercice (questions) -->
+            <div [id]="'collapse' + exercice.id" class="accordion-collapse collapse" [attr.aria-labelledby]="'heading' + exercice.id" data-bs-parent="#exerciceAccordion">
+              <div class="accordion-body">
+                <ol>
+                  <li *ngFor="let question of exercice.questions">
+                    {{ question.enonce }}
+                  </li>
+                </ol>
+                <!-- Bouton pour retirer l'exercice avec une confirmation -->
+                <div class="text-end mb-2">
+                  <button type="button" class="btn btn-danger btn-sm" (click)="openConfirmationModal(exercice, confirmationModal)">Retirer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- Boutons pour soumettre l'activité ou annuler l'opération -->
+      <div class="d-flex justify-content-center mt-4">
+        <button type="submit" class="btn btn-primary me-2">{{ modeFormulaire == 'creer' ? 'Créer activité' : modeFormulaire == 'modifier' ? 'Modifier activité' : 'Ajouté activité' }}</button>
+        <a *ngIf="modeFormulaire == 'modifier'" class="btn btn-secondary" [routerLink]="retourRedirect">
+          Annuler
+        </a>
+        <a *ngIf="modeFormulaire != 'modifier'" class="btn btn-secondary" [routerLink]="['/enseignant/groupecours/ajouter/activite', groupe?.id]">
+          Annuler
+        </a>
+      </div>
+    </form>
+
+  </div>
+  <br/>
+
+  <!-- Modal de confirmation pour le retrait d'un exercice -->
+  <ng-template #confirmationModal let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title">Confirmer le retrait</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body d-flex flex-column align-items-center justify-content-center">
+      <p>Voulez-vous vraiment retirer cet exercice:</p>
+      <p><strong>{{ exerciceToRemove?.enonce }}</strong></p>
+    </div>
+    <div class="modal-footer d-flex justify-content-center">
+      <button type="button" class="btn btn-danger custom-btn" (click)="removeExercice(modal)">Retirer</button>
+      <button type="button" class="btn btn-secondary custom-btn me-2" (click)="modal.dismiss()">Annuler</button>
+    </div>
+  </ng-template>
+
+</div>

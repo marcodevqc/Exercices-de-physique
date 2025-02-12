@@ -1,0 +1,36 @@
+<div class="container mt-4">
+  <h1>Liste des exercices</h1>
+
+  <div class="mt-4 mb-4 d-flex gap-2">
+    <a class="btn btn-primary" href="/enseignant/exercice/creer">Ajouter un exercice</a>
+  </div>
+
+  <div *ngIf="exercices.length > 0; else noExercice" class="mt-4 mb-4">
+    <div *ngFor="let exercice of exercices" class="border-3 border-start border-primary rounded-start-3 p-2 mt-2 mb-2">
+      <div class="">
+        <p class="enonce">{{ exercice.enonce }}</p>
+        <ol *ngIf="exercice.questions.length > 0; else noQuestion">
+          <li *ngFor="let question of exercice.questions">
+            {{ question.enonce }}
+            <ul>
+              <!-- TODO Montrer les réponses -->
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-primary" [href]="'/enseignant/exercice/' + exercice.id">Voir l'exercice</a>
+        <a class="btn btn-primary" [href]="'/enseignant/exercice/modifier/' + exercice.id">Modifier l'exercice</a>
+
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noQuestion>
+    <p class="text-center">Aucune question trouvé.</p>
+  </ng-template>
+
+  <ng-template #noExercice>
+    <p class="text-center">Aucun exercice trouvé.</p>
+  </ng-template>
+</div>

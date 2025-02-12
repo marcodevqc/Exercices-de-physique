@@ -1,0 +1,69 @@
+
+<div class="container">
+<!-- Énoncé et titre-->
+<div class="row">
+  <div class="col-12">
+    <h2>Titre</h2>
+    <input type="text" class="form-control" value="" id="titre" name="titre"/>
+    <h2 class="mt-3">Énoncé</h2>
+    <app-rich-text-box [editorModules]="{
+            toolbar: [
+              ['bold', 'italic', 'underline'],
+              ['link', 'image'],
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              ['clean']
+            ]
+          }">
+    </app-rich-text-box>
+  </div>
+</div>
+
+<!-- Bouton et champ min max pour générer le graphique  -->
+<div class="row align-items-end">
+  <div class="col-3 ">
+    <div class="form-check">
+      <label for="min" id="min">Valeur min</label>
+    </div>
+    <div class=" form-check">
+      <input id="min" name="min" />
+    </div>
+  </div>
+  <div class="col-3 ">
+    <div class="form-check">
+      <label for="max" id="max">Valeur max</label>
+    </div>
+    <div class=" form-check">
+      <input id="max" name="max" />
+    </div>
+  </div>
+  <div class="col-2 ">
+    <div class="form-check">
+      <label for="min" id="min">Ajouter valeur</label>
+    </div>
+    <div class=" form-check">
+      <button  class="btn btn-success" >Ajouter </button>
+    </div>
+  </div>
+  <div class="col-4 text-end  ">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateGraphe">Générer le graphique</button>
+  </div>
+</div>
+
+<!-- Section graphique -->
+<div class="row" *ngIf="graphSvg!==''">
+  <div class="col-12">
+    <h2>Graphique</h2>
+  </div>
+  <div id="graphContainer" class="col-12 graph-container">
+    <!-- Le graphique est généré ici -->
+    <div [innerHTML]="graphSvg"></div>
+  </div>
+</div>
+<div class="d-flex align-items-end justify-content-end position-absolute bottom-0 end-0 p-3">
+  <p   #message class="d-none me-3" style="color:green">La question a été sauvegardée</p>
+  <input type="button" value="Sauvegarder" class="btn btn-primary" (click)="showMessage(message)" />
+</div>
+</div>
+
+
+

@@ -1,0 +1,49 @@
+<div class="container-fluid w-100 d-flex flex-column align-items-center">
+  <section class="text-center py-5">
+    <div class="container">
+      <h1 id="mes-activites" class="display-5 fw-bold mb-3">Bibliothèque Publique</h1>
+      <p class="lead text-muted">
+        Activités publiés aux enseignants du département.
+      </p>
+    </div>
+  </section>
+
+  <div class="w-75 d-flex flex-column">
+    <ul class="nav nav-tabs" id="activitesExercicesTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="activites-publiques-tab" data-bs-toggle="tab" data-bs-target="#activites-publiques"
+                type="button" role="tab" aria-controls="activites-publiques"
+                aria-selected="true">
+          Activités
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-3" id="activitesExercicesTabContent">
+      <div class="tab-pane fade show active" id="activites-publiques" role="tabpanel" aria-labelledby="activites-publiques-tab">
+        <div *ngIf="isLoadingActivitesPubliques" class="text-center py-3">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+        </div>
+
+        <div *ngIf="!isLoadingActivitesPubliques && activitesPubliques.length === 0" class="text-center py-3">
+          <p class="text-muted">Aucune Activité Publique</p>
+        </div>
+
+        <ul *ngIf="!isLoadingActivitesPubliques && activitesPubliques.length > 0" class="list-group mb-4">
+          <ng-container *ngFor="let activite of activitesPubliques">
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <app-liste-activite [activite]="activite"
+                                  [numero]="activite.numeroActivite ?? 0"
+                                  (supprimerActiviteSuccess)="onSupprimerActiviteSuccess($event)"
+                                  (supprimerExerciceSuccess)="onSupprimerExerciceSuccess($event)"
+                                  class="mb-3 w-100">
+              </app-liste-activite>
+            </li>
+          </ng-container>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,186 @@
+<div class="container-fluid w-100 p-0">
+  <!-- Div Formule numériques -->
+  <div [formGroup]="form">
+
+    <div class="row">
+      <!-- Chiffre apres la virgule -->
+      <div class="row">
+        <div>
+          <label for="chiffreApresVirgule">Chiffres après la virgule:</label>
+          <input id="chiffreApresVirgule"
+                 type="number"
+                 formControlName="chiffreApresVirgule"
+                 class="form-control w-50" />
+        </div>
+      </div>
+
+      <!--Messages d'erreur pour chiffre après virgule-->
+      <div class="row">
+        <div class="col-md-6">
+          <div *ngIf="form.get('chiffreApresVirgule')?.invalid && (form.get('chiffreApresVirgule')?.touched || form.get('chiffreApresVirgule')?.dirty)" class="text-danger">
+            <div *ngIf="form.get('chiffreApresVirgule')?.errors?.['required']">Ce champ est requis.</div>
+            <div *ngIf="form.get('chiffreApresVirgule')?.errors?.['min']">Le nombre de chiffres après la virgule ne peut pas être inférieur à 0.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marge d'erreur -->
+      <div class="row">
+        <div>
+          <label for="margeErreur" class="me-2 mb-0 flex-grow-1">Marge d'erreur:</label>
+          <div class="input-group w-50">
+            <input id="margeErreur"
+                   type="number"
+                   step="1"
+                   formControlName="margeErreur"
+                   class="form-control"
+                   aria-label="Valeur marge d'erreur" />
+            <span class="input-group-text h-100 d-flex align-items-center">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!--Messages d'erreur pour marge d'erreur-->
+      <div class="row">
+        <div class="col-md-6">
+          <div *ngIf="form.get('margeErreur')?.invalid && (form.get('margeErreur')?.touched || form.get('margeErreur')?.dirty)" class="text-danger">
+            <div *ngIf="form.get('margeErreur')?.errors?.['required']">Ce champ est requis.</div>
+            <div *ngIf="form.get('margeErreur')?.errors?.['min']">La marge d'erreur doit être positive.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte de formule numérique -->
+      <div>
+        <hr class="mt-4 mb-4">
+        <h2>Formules</h2>
+        <div class="text-muted small mb-2">
+          <i class="bi bi-info-circle-fill me-2"></i>Les formules sont utilisées pour définir une réponse mathématique à la question.
+        </div>
+        <ng-container *ngIf="formulasArray.controls.length > 0; else noFormulas">
+          <ng-container *ngFor="let formuleControl of formulasArray.controls; let i = index">
+            <div class="container-fluid p-0 my-2">
+              <div class="row align-items-center g-3">
+                <!-- Variable Section -->
+                <div class="col-12 col-lg-3">
+                  <div class="d-flex align-items-center">
+                    <span class="fs-6 fw-light me-2">{{ i + 1 }}.</span>
+                    <div class="input-group">
+                      <input type="text"
+                             class="form-control mb-0"
+                             [placeholder]="'variable'"
+                             formControlName="variable" />
+                      <span class="input-group-text">=</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Formula Input -->
+                <div class="col-12 col-lg-5">
+                  <input [formControl]="getFormuleControl(i)"
+                         class="form-control mb-0"
+                         [class.is-invalid]="formuleErreur[i]"
+                         [id]="'solution-' + i + ' ' + question.id"
+                         (blur)="onFormuleBlur(i)"
+                         placeholder="Entrez une formule LaTeX">
+                </div>
+
+                <!-- Unit Select -->
+                <div class="col-12 col-lg-2">
+                  <select class="form-select"
+                          formControlName="unite">
+                    <option *ngFor="let unite of unites" [value]="unite.nom">{{ unite.nom }}</option>
+                  </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="col-12 col-lg-2">
+                  <div class="d-flex justify-content-center justify-content-lg-end align-items-center gap-3">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            (click)="setWhereIsRTB_solution('solution-' + i + ' ' + question.id)"
+                            data-bs-toggle="modal"
+                            data-bs-target="#keyboardLatexModal"
+                            title="Créer formule Latex">
+                      √
+                    </button>
+                    <button type="button"
+                            class="btn btn-outline-danger"
+                            #SupprimerFormuleBtn
+                            title="Supprimer">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <div *ngIf="formuleErreur[i]" class="invalid-feedback d-block">
+              {{ formuleErreur[i] }}
+            </div>
+
+
+            <app-modal dataSize="m" [dataTriggerButton]="SupprimerFormuleBtn" dataTitle="Supression d'une formule">
+              Êtes-vous certain de vouloir supprimer la formule?
+              <button #ConfirmButton ngConfirmButton type="button" class="btn btn-danger" (click)="retirerFormule(i)">Supprimer</button>
+            </app-modal>
+
+            <!-- champ pour le LaTeX / KaTeX render -->
+            <div class="bg-light rounded p-3 mb-3 rendered-preview">
+              <small class="text-muted d-block mb-2">Rendu:</small>
+              <div class="bg-light border rounded p-3 rendered-container">
+                <!-- Target element for direct rendering -->
+                <div id="renderedFormula-{{ i }}" class="rendered-latex"></div>
+              </div>
+            </div>
+
+
+            <!-- champ invisible du formulaire -->
+            <div class="mt-1" [hidden]="true" [innerHTML]="renderedFormulas[i]"></div>
+          </ng-container>
+        </ng-container>
+
+
+        <ng-template #noFormulas>
+          <div class="alert alert-info" role="alert">
+            Aucune formule disponible. Veuillez en ajouter.
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Bouton plus pour ajouter une formule -->
+      <div class="w-100 d-flex flex-row justify-content-start align-items-center p-1 my-2">
+        <button type="button" (click)="ajouterFormule()" class="btn border-none d-flex flex-row justify-content-center align-items-center">
+          <i class="bi bi-plus-circle fs-3"></i>
+          <span class="fw-medium ms-2">Ajouter une solution</span>
+        </button>
+      </div>
+    </div>
+
+    <hr class="mt-4 mb-4">
+
+    <!-- Activer la démarche ou non -->
+    <div class="w-100 my-2 form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" [checked]="activeDemarcheResolution" (change)="onDemarcheResolutionChange($event)" id="flexSwitchCheckDefault">
+      <label class="form-check-label" [ngClass]="{'text-black fw-medium': activeDemarcheResolution, 'text-secondary': !activeDemarcheResolution}" for="flexSwitchCheckDefault">Ajouter une démarche de résolution suggérée</label>
+    </div>
+
+    <!-- Input de la demarche -->
+    <div *ngIf="activeDemarcheResolution == true" class="w-100 my-2">
+      <app-rich-text-box [attr.id]="'demarche-' + question?.id" [editorModules]="{
+        toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    ['link', 'image'],
+                    [{ list: 'ordered' }, { list: 'bullet' }]
+                  ]
+                }"
+                         [(editorContent)]="editorContent"
+                         (editorContentChange)="onEditorContentChangeDemarche($event)">
+
+      </app-rich-text-box>
+      <!-- Bouton pour la clavier katex -->
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#keyboardLatexModal" (click)="setWhereIsRTB_solution('demarche-'+question?.id)">Créer formule Latex</button>
+    </div>
+  </div>
+</div>

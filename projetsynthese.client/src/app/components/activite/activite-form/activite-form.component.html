@@ -1,0 +1,50 @@
+<div class="container mt-4">
+  <div class="card p-4" style="max-width: 600px; margin: auto;">
+    <h2 class="card-title mb-4">{{ estModifier ? 'Modifier activité' : 'Créer activité' }}</h2>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="nom">Nom de l'Activité:</label>
+        <input type="text" id="nom" name="nom" [(ngModel)]="activite.nom" required minlength="5" maxlength="100" class="form-control" #nom="ngModel">
+        <div class="invalid-feedback" *ngIf="nom.invalid && (nom.dirty || nom.touched)">
+          <div *ngIf="nom.errors?.['required']">Le nom de l'activité est requis.</div>
+          <div *ngIf="nom.errors?.['minlength']">Le nom doit comporter au moins 5 caractères.</div>
+          <div *ngIf="nom.errors?.['maxlength']">Le nom ne peut pas dépasser 100 caractères.</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description de l'Activité:</label>
+        <textarea id="description" name="description" [(ngModel)]="activite.description" required minlength="5" maxlength="300" class="form-control" #description="ngModel"></textarea>
+        <div class="invalid-feedback" *ngIf="description.invalid && (description.dirty || description.touched)">
+          <div *ngIf="description.errors?.['required']">La description est requise.</div>
+          <div *ngIf="description.errors?.['minlength']">La description doit comporter au moins 5 caractères.</div>
+          <div *ngIf="description.errors?.['maxlength']">La description ne peut pas dépasser 300 caractères.</div>
+        </div>
+      </div>
+
+      <div class="form-check">
+        <input type="checkbox" id="publique" name="publique" [(ngModel)]="activite.isPublique" class="form-check-input">
+        <label class="form-check-label" for="publique">Rendre cette activité publique</label>
+      </div>
+
+      <div class="button-group mt-4 text-center">
+        <button type="submit" class="btn btn-primary me-2">{{ estModifier ? 'Modifier' : 'Créer' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="annuler()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast component -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+  <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <strong class="me-auto">Succès</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body">
+      L'activité a été {{ estModifier ? 'modifiée' : 'créée' }} avec succès !
+    </div>
+  </div>
+</div>

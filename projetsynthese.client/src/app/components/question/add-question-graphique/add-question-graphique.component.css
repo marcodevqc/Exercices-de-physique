@@ -1,0 +1,17 @@
+.colonne {
+  border: 1px solid black;
+  padding: 20px;
+}
+
+.row-full-h {
+  height: 100vh;
+}
+
+.rich-text-box-container {
+  width: 100%; /* Pour s'assurer que le conteneur prend toute la largeur disponible */
+  height: auto; /* Peut être ajusté si besoin */
+  border: 2px solid black; /* Bordure noire de 2 pixels */
+  border-radius: 4px; /* Pour arrondir les coins si désiré */
+  padding: 10px; /* Rembourrage à l'intérieur du conteneur */
+  background-color: white; /* Fond blanc pour contraster avec la bordure */
+}

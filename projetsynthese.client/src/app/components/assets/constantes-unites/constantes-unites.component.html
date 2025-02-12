@@ -1,0 +1,201 @@
+<div class="container mt-4">
+  <div class="row">
+    <!-- Constantes Section -->
+    <div class="col-md-6">
+      <h3>Constantes</h3>
+      <button type="button" class="btn btn-success mb-2" data-bs-toggle="modal" data-bs-target="#AddConstanteModal">Ajouter Constante</button>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Valeur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let constante of constantes">
+            <td>{{ constante.nom }}</td>
+            <td>{{ constante.max }}</td>
+            <td class="justify-content-end">
+              <!-- modifier -->
+              <button type="button" class="btn btn-primary align-content-end" data-bs-toggle="modal" data-bs-target="#ConstanteModifModal" (click)="openModalModifConstante(constante)">Modifier</button>
+              <!-- supprimer -->
+              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#ConstanteDelModal" (click)="openModalDelConstante(constante)">Supprimer</button>
+            </td>
+            <td class="justify-content-end"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Unites Section -->
+    <div class="col-md-6">
+      <h3>Unites</h3>
+      <button type="button" class="btn btn-success mb-2" data-bs-toggle="modal" data-bs-target="#AddUniteModal">Ajouter Unite</button>
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Nom</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let unite of unites">
+            <td>{{ unite.nom }}</td>
+            <td class="justify-content-end">
+              <button type="button" class="btn btn-primary align-content-end" data-bs-toggle="modal" data-bs-target="#UniteModifModal" (click)="openModalModifUnite(unite)">Modifier</button>
+              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#UniteDelModal" (click)="openModalDelUnite(unite)">Supprimer</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- section modals -->
+  <!-- Constante Modal Modifier-->
+  <div class="modal fade" id="ConstanteModifModal" tabindex="-1" aria-labelledby="ConstanteModifLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ConstanteModifLabel">Modifier Constante</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <label for="constanteNom" class="form-label">Nom</label>
+              <input type="text" id="constanteNom" name="ConstanteNom" class="form-control" [(ngModel)]="selectedConstante.nom">
+            </div>
+            <div class="mb-3">
+              <label for="constanteMax" class="form-label">Valeur</label>
+              <input type="number"
+                     id="constanteMax"
+                     name="ConstanteMax"
+                     class="form-control"
+                     [(ngModel)]="selectedConstante.max" />
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="modifyConstante()">Modifier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Constante Modal Supprimer -->
+  <div class="modal fade" id="ConstanteDelModal" tabindex="-1" aria-labelledby="ConstanteDelLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ConstanteDelLabel">Supprimer Constante</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Êtes-vous sûr de vouloir supprimer la constante <strong>{{ selectedConstante.nom }}</strong> ?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="deleteConstante()">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Constante Modal -->
+  <div class="modal fade" id="AddConstanteModal" tabindex="-1" aria-labelledby="AddConstanteLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="AddConstanteLabel">Ajouter Constante</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <label for="constanteNom" class="form-label">Nom</label>
+              <input type="text" id="constanteNom" name="constanteNom" class="form-control" [(ngModel)]="newConstante.nom" [ngModelOptions]="{standalone: true}">
+            </div>
+            <div class="mb-3">
+              <label for="constanteMax" class="form-label">Valeur</label>
+              <input type="number" id="constanteMax" name="constanteMax" class="form-control" [(ngModel)]="newConstante.max" [ngModelOptions]="{standalone: true}">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="addConstante()">Ajouter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unite Modal Modifier-->
+  <div class="modal fade" id="UniteModifModal" tabindex="-1" aria-labelledby="UniteModifLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="UniteModifLabel">Modifier Unite</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <label for="uniteNom" class="form-label">Nom</label>
+              <input type="text" name="UniteNom" id="uniteNom" class="form-control" [(ngModel)]="selectedUnite.nom">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="modifyUnite()">Modifier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unite Modal Supprimer -->
+  <div class="modal fade" id="UniteDelModal" tabindex="-1" aria-labelledby="UniteDelLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="UniteDelLabel">Supprimer Unite</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Êtes-vous sûr de vouloir supprimer l'unité <strong>{{ selectedUnite.nom }}</strong> ?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="deleteUnite()">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Unite Modal -->
+  <div class="modal fade" id="AddUniteModal" tabindex="-1" aria-labelledby="AddUniteLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="AddUniteLabel">Ajouter Unite</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="mb-3">
+              <label for="uniteNom" class="form-label">Nom</label>
+              <input type="text" id="uniteNom" name="uniteNom" class="form-control" [(ngModel)]="newUnite.nom" [ngModelOptions]="{standalone: true}">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="addUnite()">Ajouter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+

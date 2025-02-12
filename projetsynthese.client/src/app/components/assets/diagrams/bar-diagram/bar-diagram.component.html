@@ -1,0 +1,9 @@
+<div class="bar-diagram" [style]="style">
+  <ng-container *ngFor="let data of dataList">
+    <div *ngIf="data.value > 0"
+         class="bar-diagram-item"
+         [style]="'flex-grow:' + data.value + ';' + 'background-color:' + data.color + ';'">
+      <div *ngIf="data.title" class="tool-tip">{{ data.title }} : {{ data.value }}</div>
+    </div>
+  </ng-container>
+</div>

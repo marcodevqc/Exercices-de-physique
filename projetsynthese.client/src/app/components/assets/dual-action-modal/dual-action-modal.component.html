@@ -1,0 +1,17 @@
+<div class="modal fade" attr.id="{{ modalId }}" tabindex="-1" aria-labelledby="dualActionModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="dualActionModalLabel">{{ titre }}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {{ message }}
+      </div>
+      <div class="modal-footer">
+        <button type="button" (click)="button_left_action_execute()" class="btn {{ button_left_class_type }}" data-bs-dismiss="modal">{{ button_left_titre }}</button>
+        <button type="button" (click)="button_right_action_execute()" class="btn {{ button_right_class_type }}" data-bs-dismiss="modal">{{ button_right_titre }}</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+.transparent-background {
+  background: rgba(0, 0, 0, 0.8); /* Fond transparent */
+  border: none; /* Supprime les bordures du modal */
+}
+
+.image-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  overflow: hidden; /* Empêche le débordement de l'image */
+  position: relative;
+}
+
+.zoomable-image {
+  max-width: 100%; /* Limite à la largeur de l'écran */
+  max-height: 100%; /* Limite à la hauteur de l'écran */
+  transition: transform 0.2s ease; /* Animation douce pour le zoom */
+  cursor: grab; /* Curseur pour un aspect interactif */
+}

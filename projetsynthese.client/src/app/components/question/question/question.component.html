@@ -1,0 +1,18 @@
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header">
+      Détails de la Question
+    </div>
+    <div class="card-body">
+      <div *ngIf="question">
+        <h5 class="card-title">{{ question.id }}</h5>
+        <p class="card-text">{{ question.enonce }}</p>
+        <!-- TODO montrer toute les réponses -->
+        <a routerLink="/question" class="btn btn-primary">Retour à la liste</a>
+      </div>
+      <div *ngIf="!question">
+        <p>Chargement...</p>
+      </div>
+    </div>
+  </div>
+</div>

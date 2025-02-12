@@ -1,0 +1,73 @@
+<div class="w-100 mt-4">
+  <div class="container-fluid p-0">
+    <form>
+      <!-- Éditeur de texte enrichi -->
+      <div class="mb-4" id="textContainer" *ngIf="question">
+        <app-rich-text-box id="" [editorModules]="{
+          toolbar: [
+            ['bold', 'italic', 'underline'],
+            ['link', 'image'],
+            [{ list: 'ordered' }, { list: 'bullet' }]
+          ]
+        }" [(editorContent)]="editorContent"
+                           (editorContentChange)="onEditorContentChange($event)">
+        </app-rich-text-box>
+        <div *ngIf="editorContentError" class="text-danger mt-2">
+          {{ editorContentError }}
+        </div>
+      </div>
+
+      <!-- Liste des réponses à trous -->
+      <div class="mb-4">
+        <ng-container *ngIf="question?.reponses.length > 0">
+          <div class="card mb-3" *ngFor="let reponse of question?.reponses; let i = index">
+            <div class="card-body p-0">
+              <div class="row g-0 align-items-center">
+                <!-- Numéro de position -->
+                <div class="col-12 col-sm-auto p-3 border-end text-center" style="min-width: 70px;">
+                  <span class="fw-medium">{{ reponse.positionTexte }}</span>
+                </div>
+
+                <!-- Champ de saisie -->
+                <div class="col p-3">
+                  <input type="text"
+                         name="reponseTroue{{i}}"
+                         [class.is-invalid]="errors[i] && errors[i].length > 0"
+                         [(ngModel)]="reponse.valeur"
+                         (ngModelChange)="validerReponse(i, $event)"
+                         class="form-control"
+                         placeholder="Entrez la réponse" />
+                  <div *ngIf="errors[i] && errors[i].length > 0" class="small text-danger mt-1">
+                    <div *ngFor="let error of errors[i]" class="text-center">{{ error }}</div>
+                  </div>
+                </div>
+
+                <!-- Bouton de suppression -->
+                <div class="col-12 col-sm-auto p-3 border-start">
+                  <button class="btn btn-outline-danger w-100 w-sm-auto"
+                          type="button"
+                          #SupprimerReponseTroueBtn
+                          title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+                
+                <app-modal dataSize="m" [dataTriggerButton]="SupprimerReponseTroueBtn" dataTitle="Supression d'une réponse troué.">
+                  Êtes-vous certain de vouloir supprimer cette réponse ?
+                  <button #ConfirmButton ngConfirmButton type="button" class="btn btn-danger" (click)="supprimerReponseTroue(i)">Supprimer</button>
+                </app-modal>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Bouton d'ajout de réponse -->
+      <button type="button" class="btn btn-secondary" (click)="addReponseTroue()">
+        <i class="bi bi-pencil me-2"></i>
+        <span>Ajouter une réponse</span>
+      </button>
+    </form>
+  </div>
+</div>

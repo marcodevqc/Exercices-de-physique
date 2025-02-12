@@ -1,0 +1,98 @@
+.dropdown-toggle::after {
+  display: none;
+}
+
+.accordion {
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.ajout-question-carte-body > .accordion-body {
+    padding: 0;
+}
+
+.activite-accordion:focus, .activite-accordion:active, .accordion-body:active, .activite-accordion::selection, .activite-accordion::after {
+  outline: none;
+  outline-color: transparent;
+  background-color: white;
+  color: black;
+}
+
+.activite-container::after, .activite-container::before {
+  border: 1px solid black;
+}
+
+.accordion-dropdown-toggle::after {
+  display: none;
+}
+
+.accordion-wrapper, .accordion-wrapper::after {
+  border: none;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: white;
+  box-shadow: none;
+  color: black;
+}
+
+.img-fluid {
+  max-width: 200px;
+  height: auto;
+  margin: 10px 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.list-styled {
+  padding-left: 20px;
+  margin: 10px 0;
+}
+
+/* Styles pour la section des indices */
+.indices-container {
+  background-color: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+  .indices-container:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+.indice-item {
+  transition: all 0.2s ease-in-out;
+  border: 1px solid #eee;
+}
+
+  .indice-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  /* Style pour les images dans les indices */
+  .indice-item img {
+    max-width: 200px;
+    height: auto;
+    border-radius: 8px;
+    margin: 10px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+/* Animation pour le badge du nombre d'indices */
+.badge {
+  transition: all 0.3s ease;
+}
+
+  .badge:hover {
+    transform: scale(1.1);
+  }
+
+/* Style pour le message "aucun indice" */
+.text-muted i {
+  font-size: 2rem;
+  opacity: 0.5;
+}

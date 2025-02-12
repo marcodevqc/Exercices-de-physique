@@ -1,0 +1,57 @@
+<div class="row">
+  <ng-container *ngIf="filteredActivites.length > 0; else noActivities">
+    <ng-container *ngFor="let activite of filteredActivites; let i = index">
+      <div class="col-12 mb-3">
+        <div class="card p-2 d-flex flex-row align-items-center" style="cursor:pointer;" (click)="goToActivite(activite.id)">
+
+          <!-- Numération pour chaque activité -->
+          <div class="d-flex justify-content-between align-items-center me-2 ms-2">
+            <app-badge-numeroter [numero]="activite.numeroActivite ?? 0"></app-badge-numeroter>
+          </div>
+
+          <!-- Colonne 1: Icône -->
+          <div class="h-5 border py-2 px-3 ms-1 me-3 rounded-circle">
+            <i class="bi bi-book fs-3"></i> <!-- Icône d'activité -->
+          </div>
+
+          <!-- Colonne 2: Détails de l'activité -->
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-2 mt-1">
+              <h5 class="mb-0">{{ activite.nom }} </h5>              
+              <app-activite-status-badge [status]="getStatusFromActiviteId(activite.id)"
+                                         [expire]="activite.dateEcheance ? isDateEcheanceInPast(activite.dateEcheance) : false">
+              </app-activite-status-badge>
+            </div>
+            <div class="d-flex justify-content-between">
+              <small class="text-muted">Depuis le: {{ convertToString(activite.datePublication) }}</small>
+              <small class="text-muted" *ngIf="activite.dateEcheance; else noDate">
+                Date d'échéance:
+                <ng-container *ngIf="isDateEcheanceInPast(activite.dateEcheance); else notExpired">
+                  <span style="color: red;">
+                    {{ convertToString(activite.dateEcheance) }}
+                  </span>
+                </ng-container>
+                <ng-template #notExpired>
+                  <span style="color: inherit;">
+                    {{ convertToString(activite.dateEcheance) }}
+                  </span>
+                </ng-template>
+              </small>
+              <ng-template #noDate>
+                <small class="text-muted">Date d'échéance: N/A</small>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #noActivities>
+    <div class="col-12 mb-3">
+      <div class="alert text-center">
+        Votre cours ne contient aucune activité pour l'instant.
+      </div>
+    </div>
+  </ng-template>
+</div>

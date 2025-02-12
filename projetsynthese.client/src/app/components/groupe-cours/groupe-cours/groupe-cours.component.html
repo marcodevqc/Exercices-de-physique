@@ -1,0 +1,291 @@
+<div class="groupe-cours container mt-4 custom-container">
+
+  <!-- breadcrumb -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item" *ngIf="currentUrl === 'etudiant'"><a href="/etudiant/groupecours/liste">Mes Groupes</a></li>
+      <li class="breadcrumb-item" *ngIf="currentUrl === 'enseignant'"><a href="/enseignant/mesgroupes">Mes Groupes</a></li>
+      <li class="breadcrumb-item active">{{groupeCours.nom}}</li>
+    </ol>
+  </nav>
+
+  <!-- titre du groupe cours -->
+  <div class="banner bg-primary text-white p-4">
+    <h1>{{ groupeCours.nom }} <div *ngIf="groupeCours.archiver">(groupe archivé)</div></h1>
+    <p><strong>{{ groupeCours.code }} - gr. {{ groupeCours.numgroupe }}</strong></p>
+  </div>
+  <br />
+
+  <!--Vue Etudiant-->
+  <div *ngIf="currentUrl === 'etudiant'">
+
+    <!-- liste des activitees -->
+    <div *ngIf="groupeCours.activities!=null; else noActivity">
+      <app-activite-liste [groupeActivites]="groupeCours.activities"></app-activite-liste>
+    </div>
+
+    <!-- affichage en cas d'aucune activiter a afficher -->
+    <ng-template #noActivity>
+      <p class="text-center m-3">Il n’y a aucune activité dans le groupe.</p>
+    </ng-template>
+  </div>
+
+  <!--Vue Enseignant-->
+  <div *ngIf="currentUrl === 'enseignant'">
+    <div>
+
+      <div class="container-fluid p-0">
+        <div class="row g-3 align-items-center">
+          <!-- Bouton activer -->
+          <div class="col-12 col-md-auto">
+            <div class="btn-group w-100">
+              <button class="btn btn-primary"
+                      [ngClass]="{'active': !isEtudiantsActive}"
+                      (click)="showActivitesSection()">
+                Activités
+              </button>
+              <button class="btn btn-primary"
+                      [ngClass]="{'active': isEtudiantsActive}"
+                      (click)="showEtudiantsSection()">
+                Étudiants
+              </button>
+            </div>
+          </div>
+
+          <!-- Espace pour Desktop -->
+          <div class="col d-none d-md-block"></div>
+
+          <!-- Boutons actions -->
+          <div class="col-12 col-md-auto d-flex gap-2 justify-content-between justify-content-md-end align-items-center">
+            <!-- Bouton ajouter activite -->
+            <a *ngIf="showActivites" class="btn btn-primary"
+               [routerLink]="['/enseignant/groupecours/ajouter/activite', groupeCours.id]">
+              Ajouter activité
+            </a>
+
+            <!-- Filtrer options -->
+            <ng-container *ngIf="showActivites">
+              <ng-container *ngIf="liste_activite.length > 1">
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary"
+                          title="Filtrer"
+                          type="button"
+                          id="dropdownFilterActiviteMenuButton"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                    <i class="bi bi-sort-down-alt"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end text-center text-secondary"
+                      aria-labelledby="dropdownFilterActiviteMenuButton">
+                    <li>
+                      <button class="dropdown-item" (click)="filtrerListe('defaut')">défaut</button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" (click)="filtrerListe('alpha-asc')">A-Z<i class="bi bi-sort-alpha-down ms-1"></i></button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" (click)="filtrerListe('alpha-desc')">Z-A<i class="bi bi-sort-alpha-down-alt ms-1"></i></button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" (click)="filtrerListe('date-asc')">Date (plus ancien)<i class="bi bi-calendar ms-1"></i></button>
+                    </li>
+                    <li>
+                      <button class="dropdown-item" (click)="filtrerListe('date-desc')">Date (plus récent)<i class="bi bi-calendar2 ms-1"></i></button>
+                    </li>
+                  </ul>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spinner chargement -->
+      <div *ngIf="isLoading" class="d-flex justify-content-center align-items-center my-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="sr-only"></span>
+        </div>
+      </div>
+
+      <!-- liste des activite -->
+      <div *ngIf="!isLoading">
+        <div *ngIf="showActivites" class="container-fluid d-flex flex-column justify-content-center py-2">
+          <div *ngIf="liste_activite && liste_activite.length > 0; else noActivites">
+            <app-activite-archive-card *ngFor="let activite of liste_activite;" [activite]="activite" [breadcrumb]="'mesgroupes'" (supprimerSuccess)="onSupprimerSuccess($event)" [numero]="activite.numeroActivite ?? 0"></app-activite-archive-card>
+          </div>
+
+          <ng-template #noActivites>
+            <p class="text-center">Aucune activité disponible.</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Liste des etudiants -->
+      <div class="p-2" *ngIf="showEtudiants">
+
+        <!-- Modal de suppression d'un etudiant -->
+        <app-delete-modal [item]="EtudiantATraiter"
+                          [message]="modalMessage"
+                          [modalId]="'blockEtudiant'"
+                          (removeItem)="blockEtudiant()"
+                          [boutonMessage]="modalButton">
+        </app-delete-modal>
+
+        <!-- Liste des etudiants du groupe cours -->
+        <div id="listEtudiant" class="d-block">
+          <!-- liste des etudiants -->
+          <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+            <!-- Merci William Deduc pour ta liste :) -->
+            <table class="table table-striped table-hover table-bordered">
+              <!-- header de la table -->
+              <thead class="table-dark">
+                <tr>
+                  <th (click)="sort('nom')">Nom <i [ngClass]="getSortIcon('nom')"></i></th>
+                  <th (click)="sort('prenom')">Prénom <i [ngClass]="getSortIcon('prenom')"></i></th>
+                  <th (click)="sort('numeroEtudiant')">Numero étudiant <i [ngClass]="getSortIcon('numeroEtudiant')"></i></th>
+                  <th>Courriel</th> <!-- Il parrait que ce sera une propriete ajouter plus tard -->
+                  <th>Gestion des étudiants</th>
+                </tr>
+              </thead>
+              <!-- body de la table -->
+              <tbody>
+                <ng-container *ngFor="let etudiant of etudiants; let indexEtudiant = index">
+                  <tr *ngIf="!groupeCours.etudiantIdBloquer?.includes(etudiant.id)">
+                    <td>{{etudiant.nom}}</td>
+                    <td>{{etudiant.prenom}}</td>
+                    <td>{{etudiant.numeroEtudiant}}</td>
+                    <td>{{etudiant.numeroEtudiant}}&#64;cegepoutaouais.qc.ca</td>
+                    <td>
+                      <button type="button" class="btn btn-primary me-3" #infoEtudiantBtn>Plus d'informations</button>
+                      <a class="btn btn-danger" (click)="modalDeSuppression(etudiant.id)" data-bs-toggle="modal" data-bs-target="#blockEtudiant">Bloquer</a>
+
+                      <!-- Modal d'info sur les etudiants -->
+                      <app-modal dataSize="xl" [dataTriggerButton]="infoEtudiantBtn" dataTitle="Plus d'informations ">
+
+                        <div *ngIf="groupeCours.activities != null;" class="accordion" [id]="'accordionPanels' + indexEtudiant">
+                          <div *ngFor="let activite of groupeCours.activities; let indexActivite = index" class="accordion-item">
+                            <h2 class="accordion-header">
+                              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#panel-' + indexEtudiant + '-' + indexActivite" aria-expanded="false" [attr.aria-controls]="'panel-' + indexEtudiant + '-' + indexActivite">
+                                <div class="w-100 pe-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                  <div class="d-flex gap-3 align-items-center">
+                                    <app-badge-numeroter [numero]="activite.numeroActivite ?? 0"></app-badge-numeroter>
+                                    <span>{{ activite.nom }}</span>
+                                  </div>
+                                  <app-bar-diagram style="width: 350px;" [dataList]="[
+                                    {title: 'Exercices réussis', value: calcActiviteStatus(activite.id, etudiant.utilisateurId), color: '#198754'},
+                                    {title: 'Exercices en cours', value: calcActiviteStatus(activite.id, etudiant.utilisateurId, 'e'), color: '#0D6EFD'},
+                                    {title: 'Exercices à faire', value: calcActiviteStatus(activite.id, etudiant.utilisateurId, 'a'), color: '#6C757D'},
+                                    {title: 'Exercices expirés', value: calcActiviteStatus(activite.id, etudiant.utilisateurId, 'x'), color: '#DC3545'},
+                                    ]"></app-bar-diagram>
+                                </div>
+                              </button>
+                            </h2>
+                            <div [id]="'panel-' + indexEtudiant + '-' + indexActivite" class="accordion-collapse collapse">
+                              <div class="accordion-body d-flex flex-column gap-3">
+
+                                <div class="accordion" [id]="'accordionPanels' + indexEtudiant + '-' + indexActivite">
+                                  <div class="accordion-item" *ngFor="let exercice of activite.exercices; let indexExercice = index">
+                                    <h3 class="accordion-header">
+                                      <button class="accordion-button collapsed d-flex gap-3" type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#panel-' + indexEtudiant + '-' + indexActivite + '-' + indexExercice" aria-expanded="false" [attr.aria-controls]="'panel-' + indexEtudiant + '-' + indexActivite + '-' + indexExercice">
+                                        <div class="w-100 d-flex justify-content-between align-items-center gap-3">
+                                          <div>
+                                            <p class="fs-5">{{ exercice.titre }}</p>
+                                            <span [innerHTML]="exercice.enonceAffichage"></span>
+                                          </div>
+                                          <span [ngClass]="{
+                                              'badge': true,
+                                              'bg-success': calcExerciceStatus(exercice.id, etudiant.utilisateurId) === 'Réussi',
+                                              'bg-primary': calcExerciceStatus(exercice.id, etudiant.utilisateurId) === 'En cours',
+                                              'bg-secondary': calcExerciceStatus(exercice.id, etudiant.utilisateurId) === 'À faire',
+                                              'bg-danger': calcExerciceStatus(exercice.id, etudiant.utilisateurId) === 'Expiré'
+                                            }">
+                                            {{ calcExerciceStatus(exercice.id, etudiant.utilisateurId) }}
+                                          </span>
+                                        </div>
+                                      </button>
+                                    </h3>
+                                    <div [id]="'panel-' + indexEtudiant + '-' + indexActivite + '-' + indexExercice" class="accordion-collapse collapse">
+                                      <div class="accordion-body d-flex flex-column gap-2">
+                                        <div class="d-flex justify-content-between align-items-center gap-3" *ngFor="let question of exercice.questions">
+                                          <span [innerHTML]="question.enonceAffichage"></span>
+                                          <span [ngClass]="{
+                                              'badge': true,
+                                              'bg-success': calcQuestionStatus(question.id, etudiant.utilisateurId) === 'Réussi',
+                                              'bg-primary': calcQuestionStatus(question.id, etudiant.utilisateurId) === 'En cours',
+                                              'bg-secondary': calcQuestionStatus(question.id, etudiant.utilisateurId) === 'À faire',
+                                              'bg-danger': calcQuestionStatus(question.id, etudiant.utilisateurId) === 'Expiré'
+                                            }">
+                                            {{ calcQuestionStatus(question.id, etudiant.utilisateurId) }}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="p-3">
+                            <h2 class="fs-4">Total</h2>
+                            <app-bar-diagram style="width: 100%; flex-grow: 1; " [dataList]="[
+                                    {title: 'Exercices réussis', value: calcActiviteStatus(null, etudiant.utilisateurId), color: '#198754'},
+                                    {title: 'Exercices en cours', value: calcActiviteStatus(null, etudiant.utilisateurId, 'e'), color: '#0D6EFD'},
+                                    {title: 'Exercices à faire', value: calcActiviteStatus(null, etudiant.utilisateurId, 'a'), color: '#6C757D'},
+                                    {title: 'Exercices expirés', value: calcActiviteStatus(null, etudiant.utilisateurId, 'x'), color: '#DC3545'},
+                                    ]"></app-bar-diagram>
+                          </div>
+                        </div>
+                      </app-modal>
+                    </td>
+                  </tr>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- etudiant bloquer -->
+          <div class="accordion accordion-flush" id="accordionEtudiantBloquer" *ngIf="groupeCours.etudiantIdBloquer != undefined && groupeCours.etudiantIdBloquer.length > 0 ">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accordionItem" aria-expanded="false" aria-controls="accordionItem">
+                  Liste des étudiants bloqués
+                </button>
+              </h2>
+              <div id="accordionItem" class="accordion-collapse collapse" data-bs-parent="#accordionEtudiantBloquer">
+                <div class="accordion-body">
+
+                  <table class="table table-striped table-hover table-bordered">
+                    <!-- header de la table -->
+                    <thead>
+                      <tr>
+                        <th (click)="sort('nom')">Nom <i [ngClass]="getSortIcon('nom')"></i></th>
+                        <th (click)="sort('prenom')">Prénom <i [ngClass]="getSortIcon('prenom')"></i></th>
+                        <th (click)="sort('numeroEtudiant')">Numero étudiant <i [ngClass]="getSortIcon('numeroEtudiant')"></i></th>
+                        <th>Courriel</th> <!-- Il parrait que ce sera une propriete ajouter plus tard -->
+                        <th>Gestion des étudiants</th>
+                      </tr>
+                    </thead>
+                    <!-- body de la table -->
+                    <tbody>
+                      <ng-container *ngFor="let etudiant of etudiants">
+                        <tr *ngIf="groupeCours.etudiantIdBloquer?.includes(etudiant.id)">
+                          <td>{{etudiant.nom}}</td>
+                          <td>{{etudiant.prenom}}</td>
+                          <td>{{etudiant.numeroEtudiant}}</td>
+                          <td>{{etudiant.numeroEtudiant}}&#64;cegepoutaouais.qc.ca</td>
+                          <td>
+                            <a class="btn btn-danger" (click)="modalDeSuppression(etudiant.id)" data-bs-toggle="modal" data-bs-target="#blockEtudiant">Débloquer</a>
+                          </td>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

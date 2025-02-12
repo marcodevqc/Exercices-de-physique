@@ -1,0 +1,105 @@
+.bouton-nouveau-compte {
+  width: 20em;
+}
+
+.wrap-text {
+  max-width: 420px;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+
+.error-container-nomprenom {
+  height: 2.5em;
+  font-size: 0.9rem;
+}
+
+.error-container-courriel {
+  height: 2.5em; 
+  font-size: 0.9em;
+}
+
+p.text-danger {
+  color: red !important;  
+  margin-top: 1rem;
+}
+
+.validation-checklist li {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  align-items: center;
+}
+
+.validation-checklist i {
+margin-right: 0.5em;
+}
+
+.form-container {
+  max-width: 700px;
+  width: 100%;
+}
+
+.toptitre {
+  top: 0; left: 0;
+}
+
+.form-fixed-width {
+  width: 100%; /* Toujours adaptatif */
+  max-width: 280px; /* Fixe une limite */
+}
+
+
+.form-wrapper {
+  max-width: 800px; /* Largeur maximale pour les écrans larges */
+  width: 100%; 
+  margin: auto; /* Centre horizontalement */
+  padding: 0rem; /* Ajoute un espace interne */
+}
+
+
+/* Ajuste la largeur des champs Prénom et Nom */
+@media (min-width: 768px) {
+  .col-md-6 .form-control {
+    width: 100%; /* Laisse le champ prendre toute la largeur disponible */
+    max-width: none; /* Supprime toute limite de largeur */
+  }
+}
+
+@media (max-width: 767px) {
+  .col-md-6 .form-control {
+    width: 100%; /* Pour garantir qu'ils restent cohérents même sur mobile */
+  }
+}
+
+/* Ajoute une largeur cohérente aux autres champs */
+.form-control {
+  max-width: 700px; /* Largeur uniforme pour tous les champs */
+  width: 100%; /* Toujours adaptatif */
+}
+
+@media (max-width: 768px) {
+  .form-wrapper {
+    max-width: 100%; /* Laisse le formulaire prendre toute la largeur sur les petits écrans */
+    padding: 0rem; /* Réduit l'espace interne pour les petits écrans */
+  }
+}
+
+/* Mode bureau : supprimer les marges */
+@media (min-width: 768px) {
+  .row.mb-4,
+  .mb-3.text-start {
+    margin-bottom: 0 !important; /* Supprime la marge en mode bureau */
+  }
+}
+
+/* Mode mobile : garder les marges par défaut */
+@media (max-width: 767px) {
+  .row.mb-4,
+  .mb-3.text-start {
+    margin-bottom: 1.5rem; /* Ajuste ou conserve la marge en mode mobile */
+  }
+  .error-container-courriel {
+    height: 4em;
+  }
+}

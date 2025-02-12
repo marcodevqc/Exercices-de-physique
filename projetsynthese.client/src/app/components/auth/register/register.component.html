@@ -1,0 +1,153 @@
+<div class="position-relative vh-100 d-flex justify-content-center align-items-center text-center">
+  <div class="form-wrapper container-fluid px-3 px-sm-5 py-4 py-sm-5">
+    <div class="header position-absolute mt-4 m-4 toptitre">
+      <h1 class="fs-4 fw-light">Exercices de Physique</h1>
+    </div>
+    <div class="title-wrapper mb-4">
+      <h2 class="display-6 fw-bold text-wrap mt-5">Nouveau compte</h2>
+    </div>
+    <div class="form-container">
+      <form [formGroup]="RegistreForm" (ngSubmit)="onSubmit()">
+        <div class="container-fluid mb-4">
+          <div class="row mb-4">
+            <!-- Champ prénom -->
+            <div class="col-md-6 text-start">
+              <label for="prenom" class="form-label fs-6 fw-light">Prénom</label>
+              <input type="text" class="form-control form-fixed-width p-2" formControlName="prenom" required>
+              <div class="error-container-nomprenom">
+                <div *ngIf="RegistreForm.get('prenom')?.invalid && RegistreForm.get('prenom')?.touched" class="text-danger">
+                  <div *ngIf="RegistreForm.get('prenom')?.errors?.['required']">Veuillez entrer votre prénom.</div>
+                  <div *ngIf="RegistreForm.get('prenom')?.errors?.['minlength']">Le prénom doit contenir au moins 2 caractères.</div>
+                  <div *ngIf="RegistreForm.get('prenom')?.errors?.['maxlength']">Le prénom ne peut pas dépasser 20 caractères.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Champ nom -->
+            <div class="col-md-6 text-start">
+              <label for="nom" class="form-label fs-6 fw-light">Nom</label>
+              <input type="text" class="form-control form-fixed-width p-2" formControlName="nom" required>
+              <div class="error-container-nomprenom">
+                <div *ngIf="RegistreForm.get('nom')?.invalid && RegistreForm.get('nom')?.touched">
+                  <div *ngIf="RegistreForm.get('nom')?.errors?.['required']" class="text-danger">
+                    Veuillez entrer votre nom.
+                  </div>
+                  <div *ngIf="RegistreForm.get('nom')?.errors?.['minlength']" class="text-danger">
+                    Le nom doit contenir au moins 2 caractères.
+                  </div>
+                  <div *ngIf="RegistreForm.get('nom')?.errors?.['maxlength']" class="text-danger">
+                    Le nom ne peut pas dépasser 20 caractères.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Champ adresse courriel -->
+          <div class="mb-3 text-start">
+            <label for="courriel" class="form-label fs-6 fw-light">Adresse courriel</label>
+            <input type="email" class="form-control p-2" formControlName="courriel" required>
+            <div class="error-container-courriel">
+              <div *ngIf="RegistreForm.get('courriel')?.invalid && RegistreForm.get('courriel')?.touched" class="text-danger">
+                <div *ngIf="RegistreForm.get('courriel')?.errors?.['required']">Veuillez entrer votre adresse courriel.</div>
+                <div *ngIf="RegistreForm.get('courriel')?.errors?.['pattern']" class="text-danger">
+                  L'adresse courriel doit contenir un numéro de 5 ou 7 chiffres et se terminer par &#64;cegepoutaouais.qc.ca
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+
+          <!-- Champ mot de passe -->
+          <div class="mb-3 text-start position-relative">
+            <label for="motDePasse" class="form-label">Mot de passe</label>
+            <input type="password" id="motDePasse" class="form-control p-2" formControlName="motDePasse">
+            <ul class="validation-checklist list-unstyled mt-2">
+              <li>
+                <i [class]="RegistreForm.get('motDePasse')?.hasError('required') || RegistreForm.get('motDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Mot de passe requis
+              </li>
+              <li>
+                <i [class]="RegistreForm.get('motDePasse')?.hasError('minlength') || RegistreForm.get('motDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Minimum 7 caractères
+              </li>
+              <li>
+                <i [class]="RegistreForm.get('motDePasse')?.hasError('uppercaseRequired') || RegistreForm.get('motDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Au moins une majuscule
+              </li>
+              <li>
+                <i [class]="RegistreForm.get('motDePasse')?.hasError('digitRequired') || RegistreForm.get('motDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Au moins un chiffre
+              </li>
+              <li>
+                <i [class]="RegistreForm.get('motDePasse')?.hasError('nonAlphanumericRequired') || RegistreForm.get('motDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Au moins un caractère spécial
+              </li>
+            </ul>
+          </div>
+
+          <!-- Champ confirmation mot de passe -->
+          <div class="mb-3 text-start position-relative">
+            <label for="confirmationMotDePasse" class="form-label">Confirmation du mot de passe</label>
+            <input type="password" id="confirmationMotDePasse" class="form-control p-2" formControlName="confirmationMotDePasse">
+            <ul class="validation-checklist list-unstyled mt-2">
+              <li>
+                <i [class]="RegistreForm.hasError('required') || RegistreForm.get('confirmationMotDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Confirmation de mot de passe requis
+              </li>
+              <li>
+                <i [class]="RegistreForm.hasError('passwordsDontMatch') || RegistreForm.get('confirmationMotDePasse')?.pristine ? 'bi bi-x-circle text-danger' : 'bi bi-check-circle text-success'"></i>
+                Les mots de passe doivent correspondre
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="text-secondary">*Tous les champs du formulaire sont requis</p>
+        <div *ngIf="errorMessage" class="text-danger" role="alert">{{ errorMessage }}</div>
+
+        <div *ngIf="loading" class="spinner-border text-primary mt-5 container-fluid  d-flex justify-content-center" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+
+        <div class="d-flex justify-content-center">
+          <button type="submit" class="btn btn-primary p-2 mt-5 bouton-nouveau-compte">Créer compte</button>
+        </div>
+      </form>
+
+
+      <div class="container-fluid my-4 fs-6 fw-light d-flex flex-row justify-content-center align-content-center">
+        <span>Avez-vous déjà un compte ?</span>
+        <a class="mx-2 fw-medium" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Connectez-vous</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Toast component -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <strong class="me-auto">Succès</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+      <div class="toast-body">
+        Votre compte a été créé avec succès! veuillez confirmer votre courriel pour pouvoir se connecter.
+      </div>
+    </div>
+  </div>
+
+  <!--Champs au top pour selectionner etudiant ou enseignant mise en commentaire pour utilitité, a voir-->
+  <!--  <div class="container-fluid my-3 d-flex flex-row justify-content-center align-content-center">
+        <button class="btn mx-1 rounded-5"
+                [ngClass]="{'btn-primary': formType === 'etudiant', 'btn-outline-secondary': formType !== 'etudiant'}"
+                (click)="formType = 'etudiant'">
+          Étudiant
+        </button>
+        <button class="btn mx-1 rounded-5" [ngClass]="{'btn-primary': formType === 'enseignant', 'btn-outline-secondary': formType !== 'enseignant'}"
+                (click)="formType = 'enseignant'">
+          Enseignant
+        </button>
+      </div>-->

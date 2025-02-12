@@ -1,0 +1,158 @@
+<div class="w-100 mt-4">
+  <div class="container-fluid p-0">
+    <form>
+      <div class="mb-4" id="textContainer" *ngIf="question">
+        <app-rich-text-box id="" #enonce [editorModules]="{
+          toolbar: [
+            ['bold', 'italic', 'underline'],
+            ['link', 'image'],
+            [{ list: 'ordered' }, { list: 'bullet' }]
+          ]
+        }" [(editorContent)]="editorContent"
+                           (editorContentChange)="onEditorContentChange($event)">
+        </app-rich-text-box>
+        <div *ngIf="editorContentError" class="text-danger mt-2">
+          {{ editorContentError }}
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <ng-container *ngIf="liste_option_position.length > 0">
+          <div class="card mb-3" *ngFor="let option of liste_option_position; let i = index;">
+            <div class="card-body p-0">
+              <div class="row g-0">
+                <!-- Nombre position -->
+                <div class="col-12 col-sm-auto p-3 border-end text-center d-flex align-items-center justify-content-center">
+                  <span class="fw-medium">{{ option.positionTexte }}</span>
+                </div>
+
+                <!-- Liste de choix -->
+                <div class="col p-3">
+                  <div class="rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                    <ul class="list-group">
+                      <ng-container *ngIf="option.choix_combobox.length > 0; else aucunChoix">
+                        <li *ngFor="let reponse of option.choix_combobox; let i=index"
+                            class="list-group-item d-flex justify-content-between align-items-center">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   [checked]="reponse.isAnswer"
+                                   (click)="$event.preventDefault()">
+                            <label class="form-check-label">{{ reponse.valeur }}</label>
+                          </div>
+                        </li>
+                      </ng-container>
+                      <ng-template #aucunChoix>
+                        <div class="text-center py-2">
+                          <span class="text-secondary">Aucun choix</span>
+                        </div>
+                      </ng-template>
+                      <div *ngIf="optionDeroulantError" class="alert alert-danger mt-2 text-center py-1" role="alert">
+                        {{ optionDeroulantError }}
+                      </div>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Boutons action -->
+                <div class="col-12 col-sm-auto p-3 border-start d-flex gap-2 justify-content-center align-items-center">
+                  <button class="btn btn-outline-primary"
+                          data-bs-toggle="modal"
+                          data-bs-target="#ajoutMenuDeroulantModal"
+                          (click)="setInfoModal(option.positionTexte)"
+                          title="Ajouter des choix">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+                  <button class="btn btn-outline-danger"
+                          #SupprimerMenuOptionBtn
+                          title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+                <app-modal dataSize="m" [dataTriggerButton]="SupprimerMenuOptionBtn" dataTitle="Supression d'un menu déroulant">
+                  Êtes-vous certain de vouloir supprimer ce menu déroulant ?
+                  <button #ConfirmButton ngConfirmButton type="button" class="btn btn-danger" (click)="supprimerOptionDeroulante(i)">Supprimer</button>
+                </app-modal>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Bouton ajout option -->
+      <button type="button" class="btn btn-secondary" (click)="addOptionDeroulante()">
+        <i class="bi bi-pencil me-2"></i>Ajouter une option
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="ajoutMenuDeroulantModal" tabindex="-1" aria-labelledby="ajoutMenuDeroulantModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ajoutMenuDeroulantModalLabel">
+          Ajout de menu déroulant à la position {{ optionChoisi?.positionTexte }}
+        </h5>
+      </div>
+      <div class="modal-body">
+        <div class="row g-4">
+          <!-- Input Section -->
+          <div class="col-12 col-md-6">
+            <label for="optionModal" class="form-label">Ajout des choix de réponses:</label>
+            <div class="input-group">
+              <input type="text" class="form-control" [formControl]="choixReponseControl" #optionModalValeurInput
+                     placeholder="Entrez un choix" (keyup.enter)="addChoixReponse(optionChoisi?.positionTexte, optionModalValeurInput.value); optionModalValeurInput.value = ''">
+              <button class="btn btn-outline-secondary" type="button"
+                      (click)="addChoixReponse(optionChoisi?.positionTexte, optionModalValeurInput.value); optionModalValeurInput.value = ''">
+                <i class="bi bi-plus-lg me-2"></i>Ajouter
+              </button>
+            </div>
+            <div *ngIf="input_error" class="text-danger mt-2">
+              {{ input_error }}
+            </div>
+          </div>
+
+          <!-- Choices List Section -->
+          <div class="col-12 col-md-6">
+            <div class="border rounded p-3 bg-light" style="max-height: 300px; overflow-y: auto;">
+              <ul class="list-group">
+                <ng-container *ngIf="optionChoisi && optionChoisi.choix_combobox && optionChoisi.choix_combobox.length > 0; else aucuneReponse">
+                  <li *ngFor="let reponse of optionChoisi.choix_combobox; let i=index"
+                      class="list-group-item d-flex justify-content-between align-items-center">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox"
+                             [(ngModel)]="reponse.isAnswer" name="isAnswer{{i}}">
+                      <label class="form-check-label">{{ reponse.valeur }}</label>
+                    </div>
+                    <button type="button" class="btn btn-outline-danger btn-sm"
+                            (click)="supprimerChoixReponse(i)">
+                      <i class="bi bi-x"></i>
+                    </button>
+                  </li>
+                </ng-container>
+                <ng-template #aucuneReponse>
+                  <div class="text-center py-3">
+                    <span class="text-secondary">Aucun choix</span>
+                  </div>
+                </ng-template>
+              </ul>
+            </div>
+            <div *ngIf="globalError" class="text-danger mt-2">
+              {{ globalError }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" [disabled]="!canCancel()">Annuler</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                [disabled]="!canSaveChoices()"
+                (click)="sauvegarderChoixReponseCombobox()">
+          Sauvegarder
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

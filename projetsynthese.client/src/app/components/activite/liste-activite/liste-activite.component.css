@@ -1,0 +1,214 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.card-container {
+  position: relative;
+  
+  .hover-area {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    padding: 0.5rem;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+  }
+}
+
+.btn-group {
+  position: relative;
+  z-index: 10;
+  
+  .dropdown-toggle::after {
+    display: none;
+  }
+
+  button {
+    background-color: white;
+    border: 2px solid black;
+    
+    &:hover {
+      background-color: #f8f9fa;
+    }
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 0;
+    left: 100%; 
+    z-index: 9999;
+    min-width: 10rem;
+    padding: 0.5rem 0;
+    margin: 0;
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0.25rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    
+    &.show {
+      display: block;
+    }
+  }
+}
+
+.red-text {
+  color: #dc3545;
+}
+
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.toast {
+  min-width: 250px;
+}
+
+.modal {
+  .modal-header {
+    border-bottom: 0;
+  }
+
+  .modal-footer {
+    border-top: 0;
+  }
+}
+
+.badge {
+  padding: 0.5rem 1rem;
+  font-weight: normal;
+  
+  &.bg-success {
+    background-color: #198754 !important;
+  }
+
+  &.bg-secondary {
+    background-color: #6c757d !important;
+  }
+}
+
+.rounded-circle {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Conteneur principal avec gestion de dépassement */
+.container-fluid {
+  overflow-x: hidden;
+}
+
+/* Style pour le conteneur d'élément */
+.element-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+/* Style responsive pour la ligne d'information */
+.info-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem;
+}
+
+/* Style pour le badge de statut */
+.badge-status {
+  white-space: nowrap;
+  margin: 0.25rem 0;
+}
+
+/* Style pour le menu déroulant */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  /* Pour les petits écrans, on s'assure que le menu reste dans le viewport */
+  @media (max-width: 768px) {
+    position: static;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
+/* Ajustements responsifs */
+@media (max-width: 768px) {
+  .info-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .element-container {
+    padding: 0 0.5rem;
+  }
+}
+
+/* Conteneur principal avec alignement centré */
+.contenu-grille {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  min-width: 0;
+  flex: 1;
+  padding-left: 1rem; /* Ajoute un espacement à gauche */
+}
+
+/* Style pour les cellules de contenu */
+.cellule-contenu {
+  flex: 0 0 auto; /* Empêche l'étirement des cellules */
+  min-width: 250px; /* Largeur fixe minimale */
+  padding-right: 1rem;
+}
+
+/* Style pour le conteneur des actions */
+.actions-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  z-index: 2; /* Assure que le dropdown est au-dessus des autres éléments */
+}
+
+/* Style spécifique pour le dropdown */
+.btn-group {
+  position: relative;
+  z-index: 3; /* Plus haut que le conteneur parent */
+}
+
+/* Ajustement du dropdown menu */
+.dropdown-menu {
+  left: auto;
+  right: 0;
+  z-index: 1000;
+}
+
+/* Styles responsifs */
+@media (max-width: 768px) {
+  .contenu-grille {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cellule-contenu {
+    width: 100%;
+  }
+
+  .actions-container {
+    width: auto;
+    margin-left: 0;
+    margin-top: 0.5rem;
+  }
+}

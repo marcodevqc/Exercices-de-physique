@@ -1,0 +1,61 @@
+#sidebar {
+  position: sticky;
+  left: 0;
+  width: 250px; /* Set a fixed width for the sidebar */
+
+  overflow-y: auto; /* Allow scrolling in the sidebar if necessary */
+  z-index: 1000;
+}
+
+.border-right {
+  border-right: 1px solid #000 !important;
+}
+
+.exercice-item {
+  cursor: pointer; 
+  padding: 5px; 
+}
+
+.exercice-item:hover {
+  background-color: #b8bab9;
+}
+
+.activite-section {
+  width: 30%; /* Largeur par défaut à 30% */
+  min-width: 300px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background-color: white;
+}
+.questions-section {
+  flex-grow: 1;
+  height: calc(100vh - 56.9px);
+  overflow-y: auto;
+  padding-top: 10px;
+  background-color: #f8f9fa;
+}
+.splitter {
+  position: relative;
+  width: 1px; /* Largeur de la ligne visible (1px) */
+  padding-left: 5px; /* Zone cliquable à gauche */
+  padding-right: 5px; /* Zone cliquable à droite */
+  cursor: col-resize;
+}
+
+.splitter::before {
+  content: '';
+  position: absolute;
+  left: 50%; 
+  top: 0;
+  width: 1px; 
+  height: 100%; 
+  background-color: black; 
+  transform: translateX(-50%); 
+}
+
+
+
+.clickable-image:hover {
+  transform: scale(1.05);
+
+}

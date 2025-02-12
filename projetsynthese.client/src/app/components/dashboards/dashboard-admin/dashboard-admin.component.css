@@ -1,0 +1,69 @@
+#logo-carte-groupes{
+    font-size: 1.7rem
+}
+
+#carte{
+    max-width: 30rem;
+    border: solid
+}
+
+.card:hover{
+    cursor: pointer
+}
+
+
+body{
+    background-color: black
+}
+
+.titre-carte {
+  color: rgb(108, 124, 242)
+}
+
+.bg-carte {
+  background-color: rgb(221, 233, 238 )
+}
+
+.icon-color {
+  color: rgb(0, 31, 255 )
+}
+/*
+    Changement de la taille de tous les icones
+*/
+i {
+  font-size: 3rem
+}
+
+/*Couleur personnalisé pour les cartes*/
+.card {
+  background-color: rgb(249, 244, 243)
+}
+
+#titre-accueil{
+    margin-left: 2rem
+}
+
+@media (min-width: 1200px) {
+  #titre-accueil {
+    margin-left: 8rem; 
+  }
+}
+
+#carte-enseignants {
+  min-height: 16rem; 
+}
+
+#carte-eleves {
+  min-height: 16rem;
+}
+
+#carte-groupe {
+  min-height: 16rem;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+

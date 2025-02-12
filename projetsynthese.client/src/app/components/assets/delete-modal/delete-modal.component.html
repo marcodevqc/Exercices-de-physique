@@ -1,0 +1,17 @@
+<div class="modal fade" attr.id="{{ modalId }}" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center text-center">
+        <h1 class="modal-title fs-5" id="deleteModalLabel">Êtes-vous certain ?</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        {{ message }}
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" (click)="rmItem()" class="btn btn-danger" data-bs-dismiss="modal">{{ boutonMessage }}</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+<div class="d-flex">
+  <button class="btn "
+          [ngClass]="getButtonClasses()"
+          [disabled]="isDisabled || isLoading"
+          (click)="onRepondre()">
+    <span *ngIf="isLoading"
+          class="spinner-border spinner-border-sm me-2"
+          role="status"
+          aria-hidden="true">
+    </span>
+    <span>{{ texteBouton }}</span>
+  </button>
+</div>

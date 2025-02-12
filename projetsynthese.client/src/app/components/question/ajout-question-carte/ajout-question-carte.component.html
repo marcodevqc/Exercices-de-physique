@@ -1,0 +1,221 @@
+<div ngbAccordion id="{{ question?.id }}" class="container-fluid my-2">
+  <div ngbAccordionItem class="container-fluid">
+    <div ngbAccordionHeader class="container-fluid">
+      <button ngbAccordionButton class="activite-accordion container-fluid">
+        <div class="container-fluid d-flex flex-column flex-md-row align-items-start align-items-md-center gap-2">
+          <p class="fs-6 mb-0">{{numeroEnLettre(i ?? 0)}})</p>
+
+          <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center flex-grow-1 gap-2">
+            <span class="text-muted">({{ question?.$type || 'Faites dérouler la question pour choisir un type.' }})</span>
+          </div>
+        </div>
+      </button>
+    </div>
+    <div ngbAccordionCollapse class="ajout-question-carte-body">
+      <div ngbAccordionBody class="accordion-body border-top">
+        <!-- Éditeur de texte pour la question -->
+        <label for="{{ question?.id }}" class="form-label text-muted mt-3">Écrivez l'énoncé de la question dans la case ci-dessous :</label>
+        <div class="w-100 mb-3">
+          <app-rich-text-box [attr.id]="'question-' + question?.id"
+                             [editorModules]="{
+                          toolbar: [
+                            ['bold', 'italic', 'underline'],
+                            ['link', 'image'],
+                            [{ list: 'ordered' }, { list: 'bullet' }]
+                          ]}"
+                             [(editorContent)]="editorContent"
+                             (editorContentChange)="setQuestionEnonce($event)">
+          </app-rich-text-box>
+          <div id="message-erreur" [ngClass]="{'d-none': !questionEnonceError }" class="text-danger mt-2">
+            {{ questionEnonceError }}
+          </div>
+        </div>
+
+        <!-- Bouton pour la clavier katex pour les questions -->
+        <div class="d-flex flex-row justify-content-start align-items-center">
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                  data-bs-target="#keyboardLatexModal"
+                  (click)="setWhereIsRTB_question('question-' + question?.id)">
+            Créer formule Latex
+          </button>
+          <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Clavier pour ajouter une formule Latex dans l'énoncé de la question."></span>
+        </div>
+
+
+        <!-- Menu déroulant pour choisir le type de réponse -->
+        <div class="dropdown w-100 mt-4 d-flex flex-row justify-content-start align-items-center">
+          <label class="form-label text-muted mr-2"></label>
+          <select class="form-select w-75" [(ngModel)]="selectedType" (change)="onQuestionTypeChange()">
+            <option value="" disabled selected>Type de réponse</option>
+            <option [value]="TypeQuestion.Numerique">Numérique</option>
+            <option [value]="TypeQuestion.Deroulante">Menu déroulant</option>
+            <option [value]="TypeQuestion.Troue">Texte troué</option>
+            <option [value]="TypeQuestion.Choix">Choix de réponse simple</option>
+          </select>
+          <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Sélectionner un type pour la question."></span>
+        </div>
+        <div id="message-erreur" [ngClass]="{'d-none': !questionTypeError }" class="text-danger mt-2">
+          {{ questionTypeError }}
+        </div>
+        <ng-template>
+          <app-question-numerique *ngIf="question?.$type && question?.$type === 'numerique'" [question]="question"></app-question-numerique>
+          <app-add-question-deroulant *ngIf="question?.$type && question?.$type === 'deroulante'" [question]="question"></app-add-question-deroulant>
+          <app-add-question-texte-troue *ngIf="question?.$type && question?.$type === 'troue'" [question]="question"></app-add-question-texte-troue>
+          <app-add-question-choix-simple *ngIf="question?.$type && question?.$type === 'choix'" [question]="question"></app-add-question-choix-simple>
+        </ng-template>
+      </div>
+
+      <hr class="mt-4 mb-4">
+      <!-- Bouton pour ajouter une indice -->
+      <div class="w-100 d-flex flex-row justify-content-start align-items-center p-1 my-2">
+        <h2>Gestion des indices</h2>
+        <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Ajoutez des indices pour aider les étudiants dans leur démarche."></span>
+      </div>
+
+      <!-- Form pour ajouter des indices -->
+      <div class="row mb-3">
+        <div class="col-12">
+          <app-rich-text-box [attr.id]="'indice-' + question?.id"
+                             [editorModules]="{
+                          toolbar: [
+                            ['bold', 'italic', 'underline'],
+                            ['link', 'image'],
+                            [{ list: 'ordered' }, { list: 'bullet' }]
+                          ]}"
+                             [editorContent]="indiceContent"
+                             (editorContentChange)="onIndiceContentChange($event)">
+          </app-rich-text-box>
+          <!-- Bouton pour la clavier katex -->
+          <div class="mt-2 d-flex flex-row justify-content-start align-items-center">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#keyboardLatexModal"
+                    (click)="setWhereIsRTB_indice('indice-' + question?.id)">
+              Créer formule Latex
+            </button>
+            <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Clavier pour ajouter une formule Latex dans l'indice."></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-12 col-md-6">
+          <input type="number"
+                 class="form-control"
+                 placeholder="Essais"
+                 [(ngModel)]="newIndiceEssais"
+                 min="1">
+        </div>
+
+        <div class="col-12 col-md-6 d-flex justify-content-start">
+          <button class="btn btn-primary" type="button" (click)="addIndice()">
+            Ajouter un indice
+          </button>
+        </div>
+      </div>
+
+      <!-- Erreur de validation -->
+      <div class="alert alert-danger mt-3" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Section des indices ajoutés -->
+      <div class="indices-container mt-4 p-3 border rounded bg-light">
+        <!-- En-tête de la section -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="text-primary mb-0 fs-5">
+            <i class="bi bi-lightbulb me-2"></i>Indices ajoutés
+          </h4>
+          <span class="badge bg-secondary">
+            {{ question.indices?.length || 0 }} indices
+          </span>
+        </div>
+
+        <!-- Liste des indices -->
+        <div class="indices-list">
+          <!-- Message si aucun indice -->
+          <div class="text-center text-muted py-4" *ngIf="!question.indices?.length">
+            <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+            Aucun indice ajouté
+          </div>
+
+          <!-- Affichage des indices -->
+          <div class="indice-item p-3 bg-white rounded shadow-sm mb-3"
+               *ngFor="let indice of question.indices; let i = index">
+            <!-- Contenu de l'indice -->
+            <div class="mb-2" [innerHTML]="getSanitizedRenderedContent(indice.indiceText)"></div>
+
+            <!-- Footer de l'indice -->
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+              <span class="text-muted">
+                <i class="bi bi-check-circle me-1"></i>
+                {{ indice.essaies }} essai{{ indice.essaies > 1 ? 's' : '' }}
+              </span>
+
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      (click)="ouvrirModalSuppression(indice, i)">
+                <i class="bi bi-trash me-1"></i>
+                Supprimer
+              </button>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Boutons de contrôle pour chaque question -->
+      <div class="w-100 py-3 d-flex justify-content-between align-items-center border-top mt-3">
+        <button type="button" class="btn btn-outline-danger" #SupprimerBtn>Supprimer la question</button>
+
+        <app-modal dataSize="m" [dataTriggerButton]="SupprimerBtn" dataTitle="Supression d'une question">
+          <p>Êtes-vous certain de vouloir supprimer la question suivante?</p>
+          {{ question?.enonce }}
+          <button #ConfirmButton ngConfirmButton type="button" class="btn btn-danger" (click)="retirerQuestion()">Supprimer</button>
+        </app-modal>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade"
+     [id]="'modalSuppression_' + question.id"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="modalSuppressionLabel"
+     aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalSuppressionLabel">Confirmer la suppression</h5>
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Fermer">
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Voulez-vous vraiment supprimer cet indice ?</p>
+        <div *ngIf="indiceASupprimer"
+             [innerHTML]="getSanitizedRenderedContent(indiceASupprimer.indiceText)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+          Annuler
+        </button>
+        <button type="button"
+                class="btn btn-danger"
+                data-bs-dismiss="modal"
+                (click)="confirmerSuppressionIndice()">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

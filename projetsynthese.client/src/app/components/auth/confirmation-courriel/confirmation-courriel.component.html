@@ -1,0 +1,17 @@
+<div class="card">
+  <div class="card-body">
+    <h1 class="card-title">Confirmation de courriel</h1>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="showErreur" class="alert alert-danger" role="alert">
+      {{ MessageErreur }}
+    </div>
+
+    <!-- Message de succès -->
+    <div *ngIf="showSucces" class="alert alert-success" role="alert">
+      Votre courriel a été confirmé correctement.
+      <a [routerLink]="['/authentication/login']">cliquez ici pour vous connecter</a> ou
+      <a class="btn btn-link p-0 m-0 align-baseline" (click)="fermerOnglet()">fermer cet onglet</a>.
+    </div>
+  </div>
+</div>

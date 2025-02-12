@@ -1,0 +1,29 @@
+<div class="modal fade" [id]="modalId" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detailsModalLabel">{{ titre }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Conditional Rendering pour Prof Details -->
+        <div *ngIf="id || numero" class="mb-3">
+          <label for="idField" class="form-label">ID</label>
+          <input *ngIf="id" type="text" class="form-control" id="idField" placeholder="{{ id }}">
+        </div>
+        <div *ngIf="numero" class="mb-3">
+          <label for="numeroField" class="form-label">Numéro #</label>
+          <input *ngIf="numero" type="text" class="form-control" id="numeroField" placeholder="{{ numero }}">
+        </div>
+
+        <!-- Conditional Rendering pour Question Details -->
+        <p *ngIf="contenu"><strong>Contenu:</strong> {{ contenu }}</p>
+        <img *ngIf="image" [src]="image" class="img-fluid" alt="Image de la question">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+

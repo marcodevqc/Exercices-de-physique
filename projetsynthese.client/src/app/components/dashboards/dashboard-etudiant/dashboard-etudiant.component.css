@@ -1,0 +1,34 @@
+.scroll-content {
+  display: flex;
+  justify-content: flex-start;
+  flex-grow: 1;
+  overflow-x: hidden;
+  position: relative;
+  scrollbar-width: none;
+}
+
+  .scroll-content::-webkit-scrollbar {
+    display: none;
+  }
+
+.fade-left, .fade-right {
+  position: absolute;
+  top: 0;
+  width: 50px;
+  height: 100%;
+  pointer-events: none;
+}
+
+#message_diagram {
+  padding-left: 3rem;
+  padding-right: 3rem;
+  min-width: 24rem
+}
+
+.text-bleu {
+  color: #84a1fa
+}
+
+.bg-light-empty {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}

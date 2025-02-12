@@ -1,0 +1,9 @@
+.question-carte-enonce {
+    font-size: 1rem;
+}
+
+@media screen and (min-width: 768px) {
+    .question-carte-enonce {
+      font-size: 1.275rem;
+    }
+}

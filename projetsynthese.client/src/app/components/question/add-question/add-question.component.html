@@ -1,0 +1,61 @@
+<div class="container">
+  <h1>Créer une nouvelle question</h1>
+  <!-- Formulaire pour créer une nouvelle question -->
+  <form [formGroup]="questionForm" (ngSubmit)="onSubmit()">
+
+    <!-- Champ pour le titre de la question -->
+    <div class="mb-3">
+      <label for="titre" class="form-label">Titre</label>
+      <input type="text"
+             id="titre"
+             formControlName="titre"
+             class="form-control" />
+      <!-- Message d'erreur pour le titre si le champ est invalide -->
+      <div *ngIf="titre?.invalid && (titre?.dirty || titre?.touched)" class="text-danger">
+        Titre est requis et doit contenir au moins 3 caractères.
+      </div>
+    </div>
+
+    <!-- Champ pour le contenu de la question -->
+    <div class="mb-3">
+      <label for="contenu" class="form-label">Contenu</label>
+      <textarea id="contenu"
+                formControlName="contenu"
+                class="form-control"></textarea>
+      <!-- Message d'erreur pour le contenu si le champ est invalide -->
+      <div *ngIf="contenu?.invalid && (contenu?.dirty || contenu?.touched)" class="text-danger">
+        Contenu est requis et doit contenir au moins 5 caractères.
+      </div>
+    </div>
+
+    <!-- Champ pour l'image associée à la question -->
+    <div class="mb-3">
+      <label for="image" class="form-label">Image</label>
+      <input type="text"
+             id="image"
+             formControlName="image"
+             class="form-control" />
+    </div>
+
+    <!-- Champ pour l'ID de l'énoncé -->
+    <div class="mb-3">
+      <label for="enoncerid" class="form-label">Enoncer ID</label>
+      <input type="text"
+             id="enoncerid"
+             formControlName="enoncerid"
+             class="form-control" />
+      <!-- Message d'erreur pour l'ID de l'énoncé si le champ est invalide -->
+      <div *ngIf="enoncerid?.invalid && (enoncerid?.dirty || enoncerid?.touched)" class="text-danger">
+        Enoncer ID est requis et doit être un nombre.
+      </div>
+    </div>
+
+    <!-- Bouton pour soumettre le formulaire -->
+    <button type="submit" id="liveToastBtn" class="btn btn-primary" [disabled]="questionForm.invalid">
+      Créer la question
+    </button>
+
+    <!-- Composant de modal pour afficher le message de succès -->
+    <app-sucess-modal [message]="'La question a été créée avec succès!'"></app-sucess-modal>
+  </form>
+</div>

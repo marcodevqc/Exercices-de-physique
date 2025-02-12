@@ -1,0 +1,27 @@
+<button #showBtn class="btn btn-primary d-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#notificationSidebar" aria-controls="offcanvasRight">Toggle right offcanvas</button>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="notificationSidebar" aria-labelledby="notificationSidebarLabel">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title" id="notificationSidebarLabel">Notifications</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <p *ngIf="!notifications || notifications.length === 0">Vous n'avez aucune notification.</p>
+    <div class="card mb-2"
+         *ngFor="let notification of notifications"
+         [routerLink]="notification.lien"
+         (click)="markAsRead(notification, $event)">
+      <!-- Cercle rouge en haut à gauche -->
+      <div *ngIf="!notification.vu" class="new-notification-indicator"></div>
+      <div class="mt-2 card-body">
+        <div class="d-flex justify-content-between">
+          <h3 class="card-title">{{ notification.message }}</h3>
+
+          <button type="button" class="btn-close" aria-label="Close" (click)="removeNotification(notification, $event)"></button>
+        </div>
+        <p *ngIf="notification.activite">activité: {{ notification.activite.nom }}</p>
+      </div>
+    </div>
+
+  </div>
+</div>

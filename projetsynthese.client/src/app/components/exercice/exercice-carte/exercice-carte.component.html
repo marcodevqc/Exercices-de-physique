@@ -1,0 +1,47 @@
+<div *ngIf="exercice && exercice.id" ngbAccordion id="{{ exercice.id }}" class="container-fluid my-1 d-flex flex-column justify-content-center align-items-center">
+  
+  <div ngbAccordionItem class="exercice-carte-accordion-item">
+    <div ngbAccordionHeader class="w-100">
+      <div class="">
+        <app-badge-numeroter [numero]="numero"></app-badge-numeroter>
+      </div>
+      <button ngbAccordionButton class="activite-accordion">
+        <div class="w-100 d-flex flex-row justify-content-between align-items-center">
+          <div class="d-flex flex-row justify-content-center align-items-center">
+            <!--Book icon-->
+            <button class="d-none d-md-block rounded-circle mx-4 px-2 bg-white" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-pencil fs-3 fw-bold"></i>
+            </button>
+            <!--Nom de l'exercice-->
+            <div class="ms-1 px-2 flex-shrink-1">
+              <h2 class="exercice-carte-enonce fw-medium">{{ exercice.titre }}</h2>
+            </div>
+          </div>
+
+          <!--Nombre de question-->
+          <div class="d-none d-md-block me-5">
+            <span class="text-black fw-normal">Questions:{{ exercice.questions.length || 0 }}</span>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!--Liste des questions-->
+    <div ngbAccordionCollapse>
+      <div ngbAccordionBody class="container-fluid d-flex flex-column justify-content-center align-items-center accordion-body border-top">
+        <!-- Cartes des questions associés à l'exercice -->
+        <div class="exercice-carte-accordion-item p-2 my-2 d-flex flex-column justify-content-center">
+          <ng-container *ngIf="questions.length > 0; else aucuneQuestion"></ng-container>
+          <!-- Boucle à travers les question de l'exercice et affiche chaque question sous forme de carte -->
+          <!--TODO: WM:Le numero de la question sera a changer pour le prendre directement de l'objet question'-->
+          <div *ngFor="let question of questions; let i = index">
+            <app-question-carte-ajout-question [numero]="i + 1" [question]="question"></app-question-carte-ajout-question>
+          </div>
+          <ng-template #aucuneQuestion>
+            <span class="mx-auto my-4 fs-6 fw-light text-secondary">Aucune question</span>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

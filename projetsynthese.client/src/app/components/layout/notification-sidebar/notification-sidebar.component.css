@@ -1,0 +1,26 @@
+h2 {
+  font-size: large;
+}
+
+h3 {
+  font-size: medium;
+}
+
+.card:hover {
+  cursor: pointer;
+  border-color: var(--bs-primary);
+}
+
+
+.new-notification-indicator {
+  width: 12px; /* Taille du cercle */
+  height: 12px;
+  background-color: red; /* Couleur du cercle */
+  border-radius: 50%; /* Forme du cercle */
+  position: absolute;
+  top: 10px; /* Position en haut */
+  left: 10px; /* Position à gauche */
+  z-index: 1; /* Assurez-vous que le cercle est visible au-dessus */
+  margin-bottom: 5px; /* Espace en bas du cercle */
+}
+

@@ -1,0 +1,11 @@
+<div *ngIf="exerciceSelectionner">
+  <h1 class="h3">{{ activiteNom }}</h1>
+  <h2 class="h4">{{ exerciceSelectionner.titre }}</h2>
+  <div class="mb-4 text-dark fs-4" [innerHTML]="renderedEnonce"></div>
+
+  <div class="exercise-image mt-3">
+    <!--<img *ngIf="selectedExercice.imageUrl" [src]="exerciceSelectionner.imageUrl" alt="Exercise Image" class="img-fluid">
+      <img *ngIf="!selectedExercice.imageUrl" src="https://localhost:7117/images/profiles/etudiant.png" alt="Default Image" class="img-fluid">
+    </div>-->
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="modal fade" #ThisModal tabindex="-1" aria-labelledby="ThisModalLabel" aria-hidden="true">
+  <div class="modal-dialog" [ngClass]="{'modal-sm' : dataSize === 'sm', 'modal-lg' : dataSize === 'lg', 'modal-xl' : dataSize === 'xl'}">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="ThisModalLabel">{{ dataTitle }}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Retour"></button>
+      </div>
+      <div class="modal-body">
+        <ng-content></ng-content>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Retour</button>
+        <ng-content select="[ngConfirmButton]"></ng-content>
+      </div>
+    </div>
+  </div>
+</div>

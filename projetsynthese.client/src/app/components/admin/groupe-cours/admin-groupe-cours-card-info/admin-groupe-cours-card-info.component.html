@@ -1,0 +1,29 @@
+<div class="card h-100 shadow-sm m-0">
+  <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+    <div>
+      <span class="fs-4">{{ groupe.nom }}</span>
+    </div>
+    <div class="dropdown">
+      <i class="bi bi-three-dots" role="button" data-bs-toggle="dropdown" aria-expanded="false"></i>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <!--TODO: Ajouter le lien vers modifier groupe-->
+          <a class="dropdown-item" [routerLink]="['/admin/groupecours/form', groupe.id]" [queryParams]="{ redirectTo: 'admin/groupecours' }">Modifier</a>
+        </li>
+        <li>
+          <a class="dropdown-item text-danger" role="button" (click)="openDeleteModal(groupe)">Supprimer</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <h2 class="card-title">{{ groupe.lien }}</h2>
+    <p class="card-text">
+      Campus: {{ groupe.campus }} <br />
+      Étudiants: {{ getStudentCount() }} <br />
+      Activités: {{ getActivityCount() }} <br />
+      Niveau: {{ getSnLevel() }} <br />
+    </p>
+  </div>
+</div>

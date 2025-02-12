@@ -1,0 +1,38 @@
+<div class="container-fluid w-100 d-flex flex-column justify-content-center align-items-center">
+  <!-- Head de la page -->
+  <div class="position-relative w-75 py-4 d-flex justify-content-between align-items-center">
+
+    <!-- Bouton Créer une activité -->
+    <a class="btn btn-primary me-3" routerLink="/admin/activite/creer" title="Créer une activité">
+      Créer une Activité
+    </a>
+
+    <!-- Titre au centre -->
+    <div class="text-center flex-grow-1">
+      <h2 class="display-5 fw-medium">Liste d'activités</h2>
+    </div>
+
+    <!-- Search input à droite -->
+    <div class="d-flex flex-row align-items-center">
+      <div class="input-group">
+        <button class="input-group-text bg-white">
+          <i class="bi bi-search"></i>
+        </button>
+        <input type="text" id="search-input" name="activite_recherche" placeholder="Rechercher..." class="form-control rounded-end" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Body de la page -->
+  <div class="w-75 d-flex flex-column justify-content-center">
+    <ng-container *ngIf="activites.length > 0; else noActivites">
+      <app-activite-archive-card *ngFor="let activite of activites"
+                                 [activite]="activite"
+                                 class="mb-3">
+      </app-activite-archive-card>
+    </ng-container>
+    <ng-template #noActivites>
+      <p class="fs-6 text-secondary">Aucune Activité</p>
+    </ng-template>
+  </div>
+</div>

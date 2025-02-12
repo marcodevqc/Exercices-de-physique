@@ -1,0 +1,78 @@
+<div ngbAccordion id="" class="container-fluid my-3">
+  <!-- Chaque activité est représentée par un élément d'accordéon -->
+  <div ngbAccordionItem class="w-100">
+
+    <!-- En-tête de l'accordéon qui contient le bouton pour ouvrir/fermer -->
+    <div ngbAccordionHeader class="w-100">
+      <!-- Bouton pour ouvrir/fermer l'accordéon. La classe CSS change en fonction de l'état ouvert/fermé -->
+      <button ngbAccordionButton class="exercice-accordion" (click)="ouvrirAccordeon(exercice?.id)">
+        <div class="me-4">
+          <app-badge-numeroter [numero]="numero"></app-badge-numeroter>
+        </div>
+        <div class="d-flex flex-row justify-content-center align-items-center">
+          <!-- Nom de l'exercice affiché dans un titre. La taille de police change selon l'état de l'accordéon -->
+          <div class="ms-1 px-1">
+            <h2 [ngClass]="{'fs-2': isOpen === exercice?.id, 'fs-4': isOpen !== exercice?.id}" class="fw-medium">{{ exercice?.titre }}</h2>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Contenu de l'accordéon qui se plie et déplie -->
+    <div ngbAccordionCollapse class="container-fluid">
+      <div ngbAccordionBody class="container-fluid d-flex flex-column justify-content-center align-items-center accordion-body border-top">
+
+        <!-- Section avec des informations supplémentaires sur l'exercice, telles que l'auteur -->
+        <div class="ajout-accordion-body-head p-2 d-flex flex-row justify-content-between align-items-center border-bottom border-secondary">
+          <div class="d-flex flex-column justify-content-start align-items-start py-1 text-secondary">
+            <span id="auteur-exercice-accordion">Auteur(e): {{ exercice?.auteur?.prenom }} {{ exercice?.auteur?.nom }}</span>
+          </div>
+        </div>
+
+        <!-- Enonce de l'exercice -->
+        <div class="w-75 p-1 mt-2 border-bottom border-secondary">
+          <p id="enonce-exercice-accordion" class="fs-5 text-secondary-emphasis text-center" [innerHTML]="exercice?.enonceAffichage"></p>
+        </div>
+
+        <!-- Cartes des questions associés à l'exercice-->
+        <div class="ajout-accordion-body my-2 d-flex flex-column justify-content-center">
+          <ng-container *ngIf="exercice?.questions; else aucuneQuestion"></ng-container>
+          <!-- Boucle à travers les questions de l'exercice-->
+          <div *ngFor="let question of exercice?.questions; let i = index">
+            <app-question-carte-ajout-question [numero]="i + 1" [question]="question" [dictVariables]="dictVariables"></app-question-carte-ajout-question>
+          </div>
+          <ng-template #aucuneQuestion>
+            <span class="mx-auto my-4 fs-6 fw-light text-secondary">Aucune Question</span>
+          </ng-template>
+        </div>
+
+        <div class="container-fluid d-flex flex-row justify-content-center align-items-center">
+          <!-- Lien pour ajouter une nouvel exercice, affiché seulement si l'URL contient 'ajouter' -->
+          <a class="btn btn-primary mx-2" [routerLink]="['/enseignant/exercice/creer', activiteId]" [queryParams]="{ clone: exercice?.id, redirectTo: 'enseignant/groupecours/'+ groupeCoursId +'/activite/' + activiteId + '/exercices' }">Ajouter exercice</a>
+          <!-- Afficher un aperçu de l'exercice -->
+          <button class="btn btn-secondary mx-2" (click)="openModal()">Aperçu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- modal pour apercu de l'exercice -->
+<div *ngIf="isModalOpen" class="modal fade modal-xl" id="ApercuExerciceModal-{{ exercice?.id }}" tabindex="-1" aria-labelledby="ApercuExerciceModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-content">
+        <div class="modal-header text-center">
+          <h1 class="modal-title fs-6 text-secondary" id="ApercuExerciceModalLabel">Aperçu de l'exercice {{ exercice?.id }}</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <app-apercu-modal [exercice]="exercice" [liste_questions]="exercice?.questions || []"></app-apercu-modal>
+        </div>
+        <div class="modal-footer">
+          <input type="button" class="btn btn-secondary" data-bs-dismiss="modal" value="Fermer">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

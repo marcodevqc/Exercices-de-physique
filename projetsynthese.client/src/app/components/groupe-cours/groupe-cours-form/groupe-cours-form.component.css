@@ -1,0 +1,18 @@
+.is-invalid {
+  border-color: #dc3545;
+}
+
+.invalid-feedback {
+  color: #dc3545;
+  font-size: 0.875em;
+}
+
+.button-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px; /* Adjust the space between buttons here */
+}
+
+.btn {
+    width: 120px;
+}

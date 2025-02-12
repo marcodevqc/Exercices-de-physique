@@ -1,0 +1,15 @@
+.half-height {
+  flex: 1;
+  margin-bottom: 10px;
+}
+.card-text {
+    text-align: left;
+    margin: 1em;
+}
+.card-body {
+  padding: 0; /* Ajustez ce padding si nécessaire */
+}
+
+.list-group {
+  margin-bottom: 0; /* Assurez-vous qu'il n'y a pas de marge indésirable */
+}

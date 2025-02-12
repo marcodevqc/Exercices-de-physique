@@ -1,0 +1,29 @@
+.btn {
+  min-width: 120px;
+  position: relative;
+}
+
+.status-success {
+  color: #198754;
+}
+
+.status-error {
+  color: #dc3545;
+}
+
+::ng-deep .safe-html-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 5px;
+  margin: 10px auto;
+}
+
+
+::ng-deep .safe-html-content {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 5px;
+  margin: 10px auto;
+}

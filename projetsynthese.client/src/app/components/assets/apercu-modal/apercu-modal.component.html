@@ -1,0 +1,28 @@
+<div class="container-fluid">
+  <div class="row">
+    <!-- Exercices -->
+    <div class="col col-md-6 d-flex flex-column justify-content-start">
+      <div class="container-fluid p-1 my-2 d-flex flex-column border border-mute rounded">
+        <h2 class="fs-5">{{ exercice?.titre }}</h2>
+      </div>
+
+      <div class="container-fluid p-1 my-2 d-flex flex-column border border-mute rounded">
+        <div class="fs-4 safe-html-content" [innerHTML]="safeHtmlContent"></div>
+      </div>
+    </div>
+
+    <!-- Splitter (ligne de séparation déplaçable) -->
+    <!--<div class="splitter" (mousedown)="onMouseDown($event)"></div>-->
+    <!-- Questions -->
+    <div class="col col-md-6 questions-section bg-light">
+      <div class="questions-content">
+        <ng-container *ngIf="exerciceInstanceSelectionner; else loading">
+          <app-question-liste [questions]="exercice?.questions" [exerciceInstance]="exerciceInstanceSelectionner" [exerciceSelectionner]="exerciceSelectionner" [apercu]="true" [exercice_variables]="exercice?.variables || []"></app-question-liste>
+        </ng-container>
+        <ng-template #loading>
+          <div>chargement...</div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

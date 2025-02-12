@@ -1,0 +1,51 @@
+.accordion {
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.activite-accordion:focus, .activite-accordion:active, .accordion-body:active, .activite-accordion::selection, .activite-accordion::after {
+  outline: none;
+  outline-color: transparent;
+  background-color: white;
+  color: black;
+}
+
+.activite-container::after, .activite-container::before {
+  border: 1px solid black;
+}
+
+.accordion-dropdown-toggle::after {
+  display: none;
+}
+
+.accordion-wrapper, .accordion-wrapper::after {
+  border: none;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: white;
+  box-shadow: none;
+  color: black;
+}
+
+.exercice-carte-enonce {
+    font-size: 1rem;
+}
+
+.exercice-carte-accordion-item {
+    width: 100%;
+}
+
+@media screen and (min-width: 768px) {
+  .exercice-carte-accordion-item {
+    width: 75%;
+  }
+
+  .exercice-carte-enonce {
+    font-size: 1.25rem;
+  }
+}

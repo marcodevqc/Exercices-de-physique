@@ -1,0 +1,146 @@
+.nav-btn {
+  border-radius: 5px;
+  padding: 10px 20px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.btn-view-selector {
+  border: 2px solid #007bff;
+  border-radius: 5px;
+  background-color: white;
+  color: #007bff;
+  width: 120px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.btn-view-selector:hover, .btn-selected {
+  background-color: #007bff;
+  color: white;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+}
+
+.form-check-input {
+  margin-right: 10px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+:host ::ng-deep .cal-header .cal-cell {
+  text-indent: -9999px; /* Cache le texte original */
+  position: relative;
+}
+
+  :host ::ng-deep .cal-header .cal-cell::before {
+    content: attr(data-day); /* Ajoute le contenu personnalisé */
+    text-indent: 0;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    text-align: center;
+    line-height: inherit;
+    display: block;
+  }
+
+
+  /* Vue du mois : remplacer les noms des jours */
+  :host ::ng-deep .cal-header .cal-cell:nth-child(1)::before {
+    content: 'Dimanche';
+  }
+
+  :host ::ng-deep .cal-header .cal-cell:nth-child(2)::before {
+    content: 'Lundi';
+  }
+
+  :host ::ng-deep .cal-header .cal-cell:nth-child(3)::before {
+    content: 'Mardi';
+  }
+
+  :host ::ng-deep .cal-header .cal-cell:nth-child(4)::before {
+    content: 'Mercredi';
+  }
+
+  :host ::ng-deep .cal-header .cal-cell:nth-child(5)::before {
+    content: 'Jeudi';
+  }
+
+  :host ::ng-deep .cal-header .cal-cell:nth-child(6)::before {
+    content: 'Vendredi';
+  }
+
+  :host ::ng-deep .cal-header .cal-cell:nth-child(7)::before {
+    content: 'Samedi';
+  }
+
+/* Vue de la semaine : centrer et supprimer l'espace causé par les jours en anglais */
+
+/* Centrer le contenu dans chaque boîte */
+:host ::ng-deep .cal-day-headers .cal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centre horizontalement */
+  justify-content: center; /* Centre verticalement */
+  text-align: center;
+}
+
+  /* Supprimer complètement le jour en anglais */
+  :host ::ng-deep .cal-day-headers .cal-header b {
+    display: none; /* Supprime l'élément du flux DOM */
+  }
+
+  /* Ajouter les jours en français */
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(1)::before {
+    content: 'Dimanche';
+    font-weight: bold;
+  }
+
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(2)::before {
+    content: 'Lundi';
+    font-weight: bold;
+  }
+
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(3)::before {
+    content: 'Mardi';
+    font-weight: bold;
+  }
+
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(4)::before {
+    content: 'Mercredi';
+    font-weight: bold;
+  }
+
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(5)::before {
+    content: 'Jeudi';
+    font-weight: bold;
+  }
+
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(6)::before {
+    content: 'Vendredi';
+    font-weight: bold;
+  }
+
+  :host ::ng-deep .cal-day-headers .cal-header:nth-child(7)::before {
+    content: 'Samedi';
+    font-weight: bold;
+  }
+
+  /* Positionnement et style de la date */
+  :host ::ng-deep .cal-day-headers .cal-header span {
+    margin-top: 0; /* Supprime tout espace au-dessus de la date */
+    font-size: 0.9em; /* Ajuste la taille de la date si nécessaire */
+  }
+
+

@@ -1,0 +1,5 @@
+<quill-editor [(ngModel)]="editorContent"
+              (ngModelChange)="onContentChange($event)"
+              [modules]="editorModules"
+              [style]="{ height: '200px' }">
+</quill-editor>

@@ -1,0 +1,112 @@
+<!-- Section principale pour l'historique des activités et exercices -->
+<div class="container-fluid w-100 d-flex flex-column align-items-center">
+
+  <!-- En-tête de la page avec le titre et la description -->
+  <section class="text-center py-5">
+    <div class="container">
+      <h1 id="historique" class="display-5 fw-bold mb-3">Mes Activités et Exercices</h1>
+      <p class="lead text-muted">Activités et exercices réalisés par vous.</p>
+    </div>
+  </section>
+
+  <!-- Conteneur principal pour les onglets et leur contenu -->
+  <div class="w-75 d-flex flex-column">
+
+    <!-- Bouton pour créer un exercice (visible uniquement dans l'onglet "Exercices")
+  <div class="text-end mt-2 mb-2" *ngIf="activeTab === 'exercices'">
+    <a class="btn btn-primary" [routerLink]="['/enseignant/exercice/creer']">Créer Exercice</a>
+  </div>-->
+
+    <!-- Navigation par onglets pour basculer entre les activités et les exercices -->
+    <ul class="nav nav-tabs" id="activitesExercicesTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" [ngClass]="{ active: activeTab === 'activites' }"
+                id="mes-activites-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#mes-activites"
+                type="button" role="tab" aria-controls="mes-activites"
+                [attr.aria-selected]="activeTab === 'activites'" (click)="onTabChange('activites')">
+          Activités
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" [ngClass]="{ active: activeTab === 'exercices' }"
+                id="mes-exercices-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#mes-exercices"
+                type="button" role="tab" aria-controls="mes-exercices"
+                [attr.aria-selected]="activeTab === 'exercices'" (click)="onTabChange('exercices')">
+          Exercices
+        </button>
+      </li>
+    </ul>
+
+    <!-- Contenu des onglets -->
+    <div class="tab-content mt-3" id="activitesExercicesTabContent">
+
+      <!-- Panneau des activités -->
+      <div class="tab-pane fade" [ngClass]="{ 'show active': activeTab === 'activites' }"
+           id="mes-activites" role="tabpanel" aria-labelledby="mes-activites-tab">
+
+        <!-- Indicateur de chargement pour les activités -->
+        <div *ngIf="isLoadingMesActivites" class="text-center py-3">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+        </div>
+
+        <!-- Message si aucune activité n'est trouvée -->
+        <div *ngIf="!isLoadingMesActivites && mesActivites.length === 0" class="text-center py-3">
+          <p class="text-muted">Aucune Activité</p>
+        </div>
+
+        <!-- Liste des activités -->
+        <ul *ngIf="!isLoadingMesActivites && mesActivites.length > 0" class="list-group mb-4">
+          <ng-container *ngFor="let activite of mesActivites">
+            <li class="list-group-item">
+              <app-liste-activite [numero]="activite.numeroActivite ?? 0"
+                                  [activite]="activite"
+                                  (supprimerActiviteSuccess)="onSupprimerActiviteSuccess($event)"
+                                  (supprimerExerciceSuccess)="onSupprimerExerciceSuccess($event)"
+                                  (rendrePubliqueSuccess)="onRendrePubliqueSuccess($event)"
+                                  (rendrePriveeSuccess)="onRendrePriveeSuccess($event)"
+                                  [breadcrumb]="'mon-historique'"
+                                  class="mb-3">
+              </app-liste-activite>
+            </li>
+          </ng-container>
+        </ul>
+      </div>
+
+      <!-- Panneau des exercices -->
+      <div class="tab-pane fade" [ngClass]="{ 'show active': activeTab === 'exercices' }"
+           id="mes-exercices" role="tabpanel" aria-labelledby="mes-exercices-tab">
+
+        <!-- Indicateur de chargement pour les exercices -->
+        <div *ngIf="isLoadingMesExercices" class="text-center py-3">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+        </div>
+
+        <!-- Message si aucun exercice n'est trouvé -->
+        <div *ngIf="!isLoadingMesExercices && mesExercices.length === 0" class="text-center py-3">
+          <p class="text-muted">Aucun exercice</p>
+        </div>
+
+        <!-- Liste des exercices -->
+        <ul *ngIf="!isLoadingMesExercices && mesExercices.length > 0" class="list-group mb-4">
+          <ng-container *ngFor="let exercice of mesExercices">
+            <li class="list-group-item">
+              <app-liste-activite [exercice]="exercice"
+                                  (supprimerActiviteSuccess)="onSupprimerActiviteSuccess($event)"
+                                  (supprimerExerciceSuccess)="onSupprimerExerciceSuccess($event)"
+                                  class="mb-3">
+              </app-liste-activite>
+            </li>
+          </ng-container>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

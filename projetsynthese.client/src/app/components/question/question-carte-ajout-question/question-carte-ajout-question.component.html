@@ -1,0 +1,6 @@
+<!--Carte des questions-->
+<div *ngIf="question?.id" id="{{ question.id }}" class="container-fluid p-2 my-2 rounded d-flex flex-row justify-content-between align-items-center border">
+  <div class="ms-2">
+    <h3 class="question-carte-enonce fw-medium">{{getLettre(numero - 1)}}) <span [innerHTML]="question.enonceAffichage"> </span></h3>
+  </div>
+</div>

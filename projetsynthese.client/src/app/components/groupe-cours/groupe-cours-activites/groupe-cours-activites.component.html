@@ -1,0 +1,73 @@
+<div class="groupe-cours container-fluid mt-4">
+  <!-- Contenu pour ajouter une activité à un groupe -->
+  <div class="container-fluid text-center p-2">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <!-- Lien pour revenir à afficher groupe cours -->
+        <li class="breadcrumb-item">
+          <a [routerLink]="['/enseignant/groupecours/afficher', groupeCoursId]">
+            {{ coursCode }} - {{ groupeNumber }}
+          </a>
+        </li>
+
+        <!-- Page active -->
+        <li class="breadcrumb-item active" aria-current="page">Ajouter activité</li>
+      </ol>
+    </nav>
+    <h1>Ajouter une activité</h1>
+  </div>
+
+  <!-- Barre de recherche et boutons -->
+  <div class="container-fluid d-flex flex-lg-row flex-column justify-content-between align-items-center p-3">
+    <!-- Créer Activité Button on the left (2 columns) -->
+    <a class="btn btn-primary ms-3 order-1 order-lg-0 w-sm-75 w-lg-25 mt-4 mt-lg-0" [routerLink]="['/enseignant/activite/creer', groupeCoursId]" [queryParams]="{ modeForm: 'creer' }" title="Créer une activité">
+      Créer activité
+    </a>
+    <div class="d-flex flew-row justify-content-between align-items-center order-0 order-lg-0">
+      <!-- Barre de recherche -->
+      <div class="w-100 d-flex justify-content-center align-items-center">
+        <div class="w-100 d-flex flex-row justify-content-between align-items-center">
+          <input type="text" id="search-banque-activite-input" name="activite_recherche" [(ngModel)]="searchText" placeholder="Recherche" class="form-control rounded-end ms-2 me-4" />
+        </div>
+      </div>
+
+      <!-- Icone pour filtrer les exercices disponibles -->
+      <button class="btn btn-outline-secondary" title="Filtrer" type="button" id="dropdownFilterMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-funnel"></i>
+      </button>
+      <ul class="dropdown-menu text-center text-secondary" aria-labelledby="dropdownFilterMenuButton">
+        <li>
+          <button class="dropdown-item" (click)="filtrerListe('defaut')">défaut</button>
+        </li>
+        <li>
+          <button class="dropdown-item" (click)="filtrerListe('alpha-asc')">A-Z<i class="bi bi-sort-alpha-down ms-1"></i></button>
+        </li>
+        <li>
+          <button class="dropdown-item" (click)="filtrerListe('alpha-desc')">Z-A<i class="bi bi-sort-alpha-down-alt ms-1"></i></button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+<!-- Carte accordion activite -->
+<div class="container-fluid d-flex flex-column justify-content-center py-2">
+  <div class="container-fluid d-flex flex-column justify-content-center py-2">
+    <ng-container *ngIf="activites | rechercheActiviteFiltre: searchText as filteredActivites">
+      <ng-container *ngIf="filteredActivites.length > 0; else aucunResultats">
+        <app-activite-ajout-accordion *ngFor="let activite of filteredActivites; let i = index"
+                                      [numero]="activite.numeroActivite ?? 0"
+                                      [activite]="activite"
+                                      [sn]="groupeCour?.sn">
+        </app-activite-ajout-accordion>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <ng-template #aucunResultats>
+    <div class="text-center py-3">
+      <p class="text-muted">Aucune activité ne correspond à votre recherche</p>
+    </div>
+  </ng-template>
+</div>
+
+

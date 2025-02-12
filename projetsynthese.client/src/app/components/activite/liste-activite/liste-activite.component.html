@@ -1,0 +1,215 @@
+<!-- Carte d'activité avec conteneur responsive -->
+<div *ngIf="activite" class="card-container w-100 my-3 border rounded">
+  <!-- Conteneur flex principal avec wrap pour petits écrans -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center p-3">
+    <!-- Zone cliquable de navigation -->
+    <a [routerLink]="getDynamicRoute('/activite', activite.id)"
+       [queryParams]="{ redirectTo: breadcrumb }"
+       class="text-decoration-none text-dark flex-grow-1 me-3">
+
+      <!-- Conteneur flex pour les éléments d'information -->
+      <div class="d-flex flex-wrap align-items-center">
+        <!-- Badge de numérotation 
+        <div class="me-3 mb-2">
+          <app-badge-numeroter [numero]="numero"></app-badge-numeroter>
+        </div>-->
+
+        <!-- Icône de livre -->
+        <div class="border rounded-circle p-3 d-flex align-items-center justify-content-center bg-light me-3 mb-2">
+          <i class="bi bi-book fs-3"></i>
+        </div>
+
+        <!-- Informations de l'activité -->
+        <div class="d-flex flex-wrap flex-grow-1">
+          <!-- Nom de l'activité -->
+          <div class="me-4 mb-2">
+            <span class="fs-5 fw-medium">{{ activite.nom }}</span>
+          </div>
+
+          <!-- Nom de l'auteur -->
+          <div class="me-4 mb-2">
+            <span class="fs-5 text-muted">Auteur: {{auteurName}}</span>
+          </div>
+
+          <!-- Badge statut public/privé -->
+          <div class="mb-2">
+            <span class="badge" [ngClass]="activite.isPublique ? 'bg-success' : 'bg-secondary'">
+              {{ activite.isPublique ? 'Publique' : 'Privée' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Menu déroulant pour les actions -->
+    <div class="btn-group dropend">
+      <button class="btn btn-light border rounded-circle p-2"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+        <i class="bi bi-three-dots-vertical"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li *ngIf="isOwner && !activite.isPublique">
+          <a class="dropdown-item" (click)="rendrePublique(activite.id)">
+            <i class="bi bi-globe me-2"></i>Rendre publique
+          </a>
+        </li>
+        <li *ngIf="isOwner && activite.isPublique">
+          <a class="dropdown-item" (click)="rendrePrivee(activite.id)">
+            <i class="bi bi-lock me-2"></i>Rendre privée
+          </a>
+        </li>
+        <li *ngIf="isOwner">
+          <a class="dropdown-item" [routerLink]="['/enseignant/activite/modifier', activite.id]" [queryParams]="{ modeForm: 'modifier' }">
+            <i class="bi bi-pencil me-2"></i>Modifier
+          </a>
+        </li>
+        <li *ngIf="isOwner">
+          <a class="dropdown-item text-danger" data-bs-toggle="modal" [attr.data-bs-target]="'#deleteModal' + activite.id">
+            <i class="bi bi-trash me-2"></i>Supprimer
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Modal de confirmation de suppression -->
+  <app-delete-modal [item]="activite"
+                    [message]="'Cette activité sera supprimée: ' + activite.nom + '?'"
+                    [modalId]="'deleteModal' + activite.id"
+                    (removeItem)="deleteActiviteArchive($event)">
+  </app-delete-modal>
+</div>
+
+<!-- Carte d'exercice -->
+<div *ngIf="exercice" class="card-container w-100 my-3 border rounded">
+  <div class="d-flex flex-wrap justify-content-between align-items-center p-3">
+    <a class="text-decoration-none text-dark flex-grow-1 me-3 cursor-pointer d-flex flex-wrap align-items-center"
+       (click)="openModal(exercice, exerciceDetails)">
+
+      <!-- Icône de livre dans un cercle -->
+      <div class="border rounded-circle p-3 me-3 mb-2 d-flex align-items-center justify-content-center bg-light">
+        <i class="bi bi-book fs-3"></i>
+      </div>
+
+      <div class="d-flex flex-wrap flex-grow-1">
+        <!-- Titre de l'exercice -->
+        <div class="me-4 mb-2">
+          <span class="fs-5 fw-medium">{{ exercice.titre }}</span>
+        </div>
+
+        <!-- Nom de l'auteur -->
+        <div class="mb-2">
+          <span class="fs-5 text-muted">Auteur: {{auteurName}}</span>
+        </div>
+      </div>
+    </a>
+
+    <div class="d-flex align-items-center">
+      <!-- Bouton démarche (visible uniquement pour le propriétaire) -->
+      <ng-container *ngIf="isOwner">
+        <ng-template #closedEye>
+          <button class="btn btn-light me-2"
+                  (click)="openModal(exercice, afficherDemarcheModal)"
+                  [class.disabled]="isModalOpen"
+                  data-bs-toggle="tooltip"
+                  data-bs-placement="left"
+                  title="Rendre la démarche disponible">
+            <i class="bi bi-file-earmark-check fs-4"></i>
+          </button>
+        </ng-template>
+      </ng-container>
+
+      <!-- Menu déroulant -->
+      <div class="btn-group dropend">
+        <button class="btn btn-light border rounded-circle p-2"
+                type="button"
+                id="dropdownMenuButton"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+          <i class="bi bi-three-dots-vertical"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li *ngIf="isOwner">
+            <a class="dropdown-item" [routerLink]="['/enseignant/exercice/modifier', exercice.id]">
+              <i class="bi bi-pencil me-2"></i>Modifier
+            </a>
+          </li>
+          <li *ngIf="isOwner">
+            <a class="dropdown-item text-danger"
+               data-bs-toggle="modal"
+               [attr.data-bs-target]="'#deleteModalExercice' + exercice.id">
+              <i class="bi bi-trash me-2"></i>Supprimer
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmation de suppression -->
+  <app-delete-modal [item]="exercice" [message]="'Cette exercice sera supprimée: Exercice ' + exercice.id + '?'" [modalId]="'deleteModalExercice' + exercice.id" (removeItem)="deleteExerciceArchive($event)"></app-delete-modal>
+</div>
+
+<!-- Modèles de modals -->
+<!-- Modal de détails de l'exercice -->
+<ng-template #exerciceDetails let-modal>
+  <div class="modal-header justify-content-between align-items-center border-bottom-0">
+    <h5 class="modal-title fw-bold">
+      Détails sur l'exercice {{ exercice.numeroExercice || '1' }}
+    </h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <h6 class="fw-bold">Énoncé:</h6>
+    <div class="text-muted" [innerHTML]="exercice.enonceAffichage"></div>
+
+    <h6 class="fw-bold">Démarche disponible:</h6>
+    <p class="text-muted">{{exercice.demarcheDisponible ? 'Oui' : 'Non'}}</p>
+
+    <h6 class="fw-bold">Questions:</h6>
+    <div *ngFor="let question of exercice.questions; let i = index" class="mb-4">
+      <strong>Question {{i + 1}}:</strong>
+      <div class="mb-1">
+        <span>Énoncé: </span>
+        <span [innerHTML]="question.enonceAffichage"></span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer justify-content-center border-top-0">
+    <button type="button" class="btn btn-primary px-4 py-2" (click)="modal.dismiss()">Fermer</button>
+  </div>
+</ng-template>
+
+  <!-- Modal de gestion de la démarche -->
+    <ng-template #afficherDemarcheModal let-modal>
+      <div class="modal-header">
+        <h5 class="modal-title" id="modal-basic-title">
+          {{ exercice.demarcheDisponible ? 'Enlever l'accès à la démarche' : 'Rendre la démarche disponible' }}
+        </h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p>
+          {{ exercice.demarcheDisponible ? 'Voulez-vous vraiment enlever l'accès à la démarche ?' : 'Voulez-vous vraiment rendre la démarche disponible ?' }}
+        </p>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="switchDemarche()" [disabled]="isModalOpen">
+          Oui
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+      </div>
+    </ng-template>
+
+    <!-- Toast -->
+    <div aria-live="polite" aria-atomic="true" style="position: fixed; top: 1rem; right: 1rem; z-index: 1050;">
+      <div class="toast" id="deleteToast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+          <strong class="me-auto" id="toastTitle">Notification</strong>
+          <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastBody">Delete successful!</div>
+      </div>
+    </div>

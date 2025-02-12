@@ -1,0 +1,74 @@
+<div class="accordion accordion-flush" id="questionAccordion">
+  <span *ngIf="isDateEcheanceInPast" class="alert alert-danger d-block mt-2">
+    <strong>Attention :</strong> Cette échéance est expirée, l'activité est maintenant en lecture seule.
+  </span>
+  <h2 class="mt-3 mb-3">Questions</h2>
+  <ng-container *ngFor="let question of questions; let i = index">
+    <div class="accordion-item bg-transparent border-0 my-4">
+      <div class="d-flex align-items-center gap-2">
+        <!-- affichage de l'enoncer de la question -->
+        <p class="mb-1 fw-semibold text-dark fs-5">
+          {{ getLettre(i) }}) <span [innerHTML]="question.enonceAffichage"></span>
+        </p>
+        <button class="btn btn-link p-0 text-dark"
+                type="button"
+                [attr.data-bs-toggle]="'collapse'"
+                [attr.data-bs-target]="'#collapse' + i"
+                [attr.aria-expanded]="isCollapsed[i]"
+                [attr.aria-controls]="'collapse' + i"
+                (click)="toggleCollapse(i)"
+                [attr.aria-label]="isCollapsed[i] ? 'Réduire la question' : 'Développer la question'">
+          <i class="bi" [ngClass]="isCollapsed[i] ? 'bi-caret-up-fill' : 'bi-caret-down-fill'"></i>
+        </button>
+      </div>
+      <div [id]="'collapse' + i"
+           class="collapse"
+           [class.show]="!isCollapsed[i]">
+        <div class="mt-2">
+          <!-- affichage de chaque type de question -->
+          <app-show-etudiant-question-deroulante *ngIf="question.$type === TypeQuestion.Deroulante"
+                                                 [question]="question"
+                                                 [exerciceInstance]="exerciceInstance"
+                                                 [activiteId]="activiteId"
+                                                 [dictVariables]="variablesFromExercice"
+                                                 [apercu_exercice]="apercu"
+                                                 [isDateEcheanceInPast]="isDateEcheanceInPast">
+          </app-show-etudiant-question-deroulante>
+          <app-show-etudiant-question-troue *ngIf="question.$type === TypeQuestion.Troue"
+                                            [question]="question"
+                                            [exerciceInstance]="exerciceInstance"
+                                            [activiteId]="activiteId"
+                                            [dictVariables]="variablesFromExercice"
+                                            [apercu_exercice]="apercu"
+                                            [isDateEcheanceInPast]="isDateEcheanceInPast">
+          </app-show-etudiant-question-troue>
+          <app-show-etudiant-question-numerique *ngIf="question.$type === TypeQuestion.Numerique"
+                                                [question]="question"
+                                                [exerciceInstance]="exerciceInstance"
+                                                [activiteId]="activiteId"
+                                                [dictVariables]="variablesFromExercice"
+                                                [apercu_exercice]="apercu"
+                                                [exercice_variables]="exercice_variables"
+                                                [isDateEcheanceInPast]="isDateEcheanceInPast">
+          </app-show-etudiant-question-numerique>
+          <app-show-etudiant-question-choix *ngIf="question.$type === TypeQuestion.Choix"
+                                            [question]="question"
+                                            [exerciceInstance]="exerciceInstance"
+                                            [activiteId]="activiteId"
+                                            [dictVariables]="variablesFromExercice"
+                                            [apercu_exercice]="apercu"
+                                            [isDateEcheanceInPast]="isDateEcheanceInPast">
+          </app-show-etudiant-question-choix>
+
+          <ng-container *ngIf="question.demanderDemarche">
+            <h3>Démarche</h3>
+          </ng-container>
+          <!-- si la question a une erreur on l'affiche ici' -->
+          <p *ngIf="!doesTypeQuestionExiste(question)">
+            Ce n'est pas une question d'un type codé.
+          </p>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,262 @@
+<!-- Modal -->
+<div class="modal fade modal-xl" id="keyboardLatexModal" tabindex="-1" aria-labelledby="keyboardLatexModalLabel" aria-hidden="true"
+     (shown.bs.modal)="onModalOpen()" (hidden.bs.modal)="onModalClose()">
+
+  <!-- bouton invisible necessaire -->
+  <button id="InvisibleButton" [hidden]="true" (click)="updateInput()">Open Modal</button>
+
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h1 class="modal-title fs-5" id="keyboardLatexModalLabel"></h1>
+
+      </div>
+      <div class="modal-body text-center">
+        <!-- KaTeX specific code START -->
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.css"
+              integrity="sha384-NFGicHNcq1l2DafLerXQeI3h3jJY3dCcDQF+29rtRBHW7P7ti+/XIRY7ALbJOaeh"
+              crossorigin="anonymous" />
+
+        <body class="dark">
+          <p class="h2">Clavier LaTeX</p>
+
+          <!-- Champ pour afficher les messages d'erreur -->
+          <p id="error-message-clavier" class="error-message">Erreur : message d'erreur ici.</p>
+
+          <div class="flex-container">
+            <div id="typesetEditModeLatex"></div>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" aria-label="Close" (click)="envoyerFormule()">Ajouter</button>
+          </div>
+          <div id="viewModeLatex"></div>
+          <div id="mathKeyboard">
+            <div class="arrowKey">
+              <div id="selectionModeToggle" class="latex-button"></div>
+              <div id="moveUp" class="latex-button"><i class="bi bi-arrow-up"></i></div>
+              <div id="deleteLeft" class="latex-button"><i class="bi bi-trash-fill"></i></div>
+              <div id="moveLeft" class="latex-button"><i class="bi bi-arrow-left"></i></div>
+              <div id="moveDown" class="latex-button"><i class="bi bi-arrow-down"></i></div>
+              <div id="moveRight" class="latex-button"><i class="bi bi-arrow-right"></i></div>
+            </div>
+            <div class="abcGreckKeys">
+
+              <div class="section">
+                <div class="section-label"><span>Variables</span></div>
+                <div>
+                  <!-- pour keyboardVariables -->
+                  <div *ngFor="let variable of keyboardVariables"
+                       class="latex-button"
+                       (click)="ajoutVariables(variable)">
+                    <div>{{ variable }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="section">
+                <div class="section-label"><span>Nombres</span></div>
+                <div>
+                  <div id="digit0" class="latex-button"></div>
+                  <div id="digit1" class="latex-button"></div>
+                  <div id="digit2" class="latex-button"></div>
+                  <div id="digit3" class="latex-button"></div>
+                  <div id="digit4" class="latex-button"></div>
+                  <div id="digit5" class="latex-button"></div>
+                  <div id="digit6" class="latex-button"></div>
+                  <div id="digit7" class="latex-button"></div>
+                  <div id="digit8" class="latex-button"></div>
+                  <div id="digit9" class="latex-button"></div>
+                  <div id="decimalSeparator" class="latex-button"></div>
+                </div>
+              </div>
+                  <!-- utiliser le clavier physique enlever ceci rend le clavier virtuel plus léger -->
+                  <!--
+                  <div class="section-label"><span>Alphabet</span></div>
+                  <div id="a" class="latex-button"></div>
+                  <div id="b" class="latex-button"></div>
+                  <div id="c" class="latex-button"></div>
+                  <div id="x" class="latex-button"></div>
+                  <div id="y" class="latex-button"></div>
+                  <div id="z" class="latex-button"></div>
+                  -->
+              <div class="section">
+                <div class="section-label"><span>Lettres Grecs</span></div>
+                <div>
+                  <!-- greek letters -->
+                  <div id="Alpha" class="latex-button"></div>
+                  <div id="Beta" class="latex-button"></div>
+                  <div id="Gamma" class="latex-button"></div>
+                  <div id="Delta" class="latex-button"></div>
+                  <div id="Epsilon" class="latex-button"></div>
+                  <div id="Zeta" class="latex-button"></div>
+                  <div id="Eta" class="latex-button"></div>
+                  <div id="Theta" class="latex-button"></div>
+                  <div id="Iota" class="latex-button"></div>
+                  <div id="Kappa" class="latex-button"></div>
+                  <div id="Lambda" class="latex-button"></div>
+                  <div id="Mu" class="latex-button"></div>
+                  <div id="Nu" class="latex-button"></div>
+                  <div id="Xi" class="latex-button"></div>
+                  <div id="Omicron" class="latex-button"></div>
+                  <div id="Pi" class="latex-button"></div>
+                  <div id="Rho" class="latex-button"></div>
+                  <div id="Sigma" class="latex-button"></div>
+                  <div id="Tau" class="latex-button"></div>
+                  <div id="Upsilon" class="latex-button"></div>
+                  <div id="Phi" class="latex-button"></div>
+                  <div id="Chi" class="latex-button"></div>
+                  <div id="Psi" class="latex-button"></div>
+                  <div id="Omega" class="latex-button"></div>
+                  <div id="Im" class="latex-button"></div>
+
+                  <div id="alpha" class="latex-button"></div>
+                  <div id="beta" class="latex-button"></div>
+                  <div id="gamma" class="latex-button"></div>
+                  <div id="delta" class="latex-button"></div>
+                  <div id="epsilon" class="latex-button"></div>
+                  <div id="zeta" class="latex-button"></div>
+                  <div id="eta" class="latex-button"></div>
+                  <div id="theta" class="latex-button"></div>
+                  <div id="iota" class="latex-button"></div>
+                  <div id="kappa" class="latex-button"></div>
+                  <div id="lambda" class="latex-button"></div>
+                  <div id="mu" class="latex-button"></div>
+                  <div id="nu" class="latex-button"></div>
+                  <div id="xi" class="latex-button"></div>
+                  <div id="omicron" class="latex-button"></div>
+                  <div id="pi" class="latex-button"></div>
+                  <div id="rho" class="latex-button"></div>
+                  <div id="sigma" class="latex-button"></div>
+                  <div id="tau" class="latex-button"></div>
+                  <div id="upsilon" class="latex-button"></div>
+                  <div id="phi" class="latex-button"></div>
+                  <div id="chi" class="latex-button"></div>
+                  <div id="psi" class="latex-button"></div>
+                  <div id="omega" class="latex-button"></div>
+                  <div id="varepsilon" class="latex-button"></div>
+                  <div id="varkappa" class="latex-button"></div>
+                  <div id="vartheta" class="latex-button"></div>
+                  <div id="thetasym" class="latex-button"></div>
+                  <div id="varpi" class="latex-button"></div>
+                  <div id="varrho" class="latex-button"></div>
+                  <div id="varsigma" class="latex-button"></div>
+                  <div id="varphi" class="latex-button"></div>
+                  <div id="digamma" class="latex-button"></div>
+                  <div id="imath" class="latex-button"></div>
+                  <!-- apparament il est pas nécessaire -->
+                  <!--<div id="nabla" class="latex-button"></div>-->
+                  <div id="varGamma" class="latex-button"></div>
+                  <div id="varDelta" class="latex-button"></div>
+                  <div id="varTheta" class="latex-button"></div>
+                  <div id="varLambda" class="latex-button"></div>
+                  <div id="varXi" class="latex-button"></div>
+                  <div id="varPi" class="latex-button"></div>
+                  <div id="varSigma" class="latex-button"></div>
+                  <div id="varUpsilon" class="latex-button"></div>
+                  <div id="varPhi" class="latex-button"></div>
+                  <div id="varPsi" class="latex-button"></div>
+                  <div id="varOmega" class="latex-button"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mathSymbols">
+              <div class="section">
+                <div class="section-label"><span>Symboles mathématiques</span></div>
+                <div>
+                  <div id="plusminus" class="latex-button"></div>
+                  <div id="plus" class="latex-button"></div>
+                  <div id="minus" class="latex-button"></div>
+                  <div id="multiply" class="latex-button"></div>
+                  <div id="ratio" class="latex-button"></div>
+                  <div id="div" class="latex-button"></div>
+                  <div id="faculty" class="latex-button"></div>
+                  <!--<div class="section-label"><span>Fractions et exposants</span></div>-->
+                  <div id="binomial" class="latex-button"></div>
+                  <div id="fraction" class="latex-button"></div>
+                  <div id="power" class="latex-button"></div>
+                  <div id="subscript" class="latex-button"></div>
+                  <div id="squareRoot" class="latex-button"></div>
+                  <div id="nthRoot" class="latex-button"></div>
+                  <!--<div class="section-label"><span>Brackets</span></div>-->
+                  <div id="roundBrackets" class="latex-button"></div>
+                  <div id="squareBrackets" class="latex-button"></div>
+                  <div id="curlyBrackets" class="latex-button"></div>
+                  <div id="pipes" class="latex-button"></div>
+                  <div id="doublePipes" class="latex-button"></div>
+                  <!--<div class="section-label"><span>Comparaisons</span></div>-->
+                  <div id="approx" class="latex-button"></div>
+                  <div id="equal" class="latex-button"></div>
+                  <div id="notEqual" class="latex-button"></div>
+                  <div id="lessThanOrEqual" class="latex-button"></div>
+                  <div id="greaterThanOrEqual" class="latex-button"></div>
+                  <div id="lessThan" class="latex-button"></div>
+                  <div id="greaterThan" class="latex-button"></div>
+                </div>
+              </div>
+              <div class="section">
+                <div class="section-label"><span>Mathématique avancée</span></div>
+                <div>
+                  <!--<div class="section-label"><span>Théorie et Logique</span></div>-->
+                  <div id="naturalNumbers" class="latex-button"></div>
+                  <div id="integers" class="latex-button"></div>
+                  <div id="realNumbers" class="latex-button"></div>
+                  <div id="isMemberOf" class="latex-button"></div>
+                  <div id="isProperSubsetOf" class="latex-button"></div>
+                  <div id="isSubsetOf" class="latex-button"></div>
+                  <div id="setDifference" class="latex-button"></div>
+                  <div id="exists" class="latex-button"></div>
+                  <div id="forAll" class="latex-button"></div>
+                  <div id="not" class="latex-button"></div>
+                  <div id="or" class="latex-button"></div>
+                  <div id="and" class="latex-button"></div>
+                  <div id="doubleRightArrow" class="latex-button"></div>
+                  <div id="doubleLeftArrow" class="latex-button"></div>
+                  <!--<div class="section-label wide-label"><span>Trigonometrie</span></div>-->
+                  <div id="sin" class="latex-button"></div>
+                  <div id="cos" class="latex-button"></div>
+                  <div id="tan" class="latex-button"></div>
+                  <div id="arcsin" class="latex-button"></div>
+                  <div id="cos-1" class="latex-button"></div>
+                  <div id="taninv" class="latex-button"></div>
+                  <!--<div class="section-label"><span>Calculus et Limits</span></div>-->
+                  <div id="integral" class="latex-button"></div>
+                  <div id="sum" class="latex-button"></div>
+                  <div id="product" class="latex-button"></div>
+                  <div id="limit" class="latex-button"></div>
+                  <div id="leftarrow" class="latex-button"></div>
+                  <div id="rightarrow" class="latex-button"></div>
+                  <div id="uparrow" class="latex-button"></div>
+                  <div id="downarrow" class="latex-button"></div>
+                  <div id="infty" class="latex-button"></div>
+                  <div id="vec" class="latex-button"></div>
+                  <div id="overrightarrow" class="latex-button"></div>
+                  <div id="overleftarrow" class="latex-button"></div>
+                  <div id="underrightarrow" class="latex-button"></div>
+                  <div id="underleftarrow" class="latex-button"></div>
+
+                  <!--<div id="overline" class="latex-button"></div>
+                  <div id="underline" class="latex-button"></div>
+                  <div id="hat" class="latex-button"></div>
+                  <div id="bar" class="latex-button"></div>
+                  <div id="mathrm" class="latex-button"></div>
+                  <div id="mathbf" class="latex-button"></div>
+                  <div id="ddot" class="latex-button"></div>
+                  <div id="dot" class="latex-button"></div>-->
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- KaTeX specific code END -->
+          <!--<p>
+          Note: if you have a physical keyboard attached, you can use that too. For example, try <kbd>^</kbd>, <kbd>*</kbd>, <kbd>(</kbd> and <kbd>/</kbd>.<br />
+          Use Shift + Left for selection mode (or use the blue key).
+          </p>
+          -->
+          <h2>Ajouter du LaTeX</h2>
+          <div id="inputMirror"></div>
+          <input id="inputToParse" type="text" placeholder="Écrire ou coller" class="disable-physical-keypress-math-input-when-focused" />
+          <p><a href="https://katex.org/docs/supported.html" target="_blank">https://katex.org/docs/supported.html</a></p>
+          <p><a [href]="constanteUrl" target="_blank">Ajouter des constantes et unites</a></p>
+        </body>
+      </div>
+    </div>
+  </div>
+</div>

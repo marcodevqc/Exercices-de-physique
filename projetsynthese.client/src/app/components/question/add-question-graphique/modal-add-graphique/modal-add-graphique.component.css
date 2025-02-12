@@ -1,0 +1,15 @@
+img.graph {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+}
+
+.clickable:hover {
+  border-color: var(--bs-primary);
+  cursor: pointer;
+}
+
+.selected {
+  border-color: var(--bs-primary);
+}
+

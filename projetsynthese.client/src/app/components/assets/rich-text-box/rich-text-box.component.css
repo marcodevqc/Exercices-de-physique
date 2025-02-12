@@ -1,0 +1,10 @@
+quill-editor {
+  height: 100%; /* Prend toute la hauteur du conteneur */
+  width: 100%; /* Prend toute la largeur du conteneur */
+  word-break: break-word; /* Empeche les trop long mots de briser l'affichage */
+}
+
+.exponent {
+  font-size: 0.75em;
+  vertical-align: super;
+}

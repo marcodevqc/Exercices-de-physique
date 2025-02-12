@@ -1,0 +1,59 @@
+<div *ngIf="enseignant; else message" class="container mt-4">
+  <div class="row">
+    <div class="col-12 text-start">
+      <h1>Information de l'enseignant</h1>
+      <p class="fs-5">Nom: {{enseignant.prenom}} {{ enseignant.nom }} </p>
+      <p class="fs-5">Courriel: {{enseignant.utilisateur?.email}} </p>
+      <p class="fs-5">Rôle: {{enseignant.utilisateur?.roles?.join(', ')}} </p>
+      <p class="fs-5">Numéro de l'enseignant: {{ enseignant.noEnseignant }} </p>
+
+      <h2 class="mb-4">Liste des groupes de l'enseignant</h2>
+      <div class="container m-0">
+        <div class="row">
+          <div *ngIf="enseignant.groupeCours && enseignant.groupeCours.length === 0" class="alert alert-warning" role="alert">
+            L'enseignant n'a aucun groupe.
+          </div>
+          <div *ngFor="let groupe of enseignant.groupeCours" class="col-lg-3 col-md-6 mb-3">
+            <div class="card h-100 shadow-sm">
+
+              <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+
+                <div>
+
+                  <span class="fs-4">{{ groupe.nom }}</span>
+
+                  <p class="m-0">{{ groupe.code }} - {{ groupe.numgroupe }}</p>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <h3 class="card-title">{{ groupe.lien }}</h3>
+                <p class="card-text">
+                  Campus: {{ groupe.campus }} <br />
+                  Étudiants: {{ getStudentCount(groupe) }} <br />
+                  Activités: {{ getActivityCount(groupe) }} <br />
+                  Niveau: {{ getSnLevel(groupe.sn) }} <br />
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-danger btn-sm m-2" data-bs-toggle="modal" attr.data-bs-target="#deleteModal{{enseignant.id}}">Supprimer</button>
+      <button class="btn btn-secondary btn-sm" [routerLink]="['/admin/enseignants']">Retour</button>
+      <app-delete-modal [item]="enseignant" [message]="'Cette enseignant sera supprimer ' + enseignant.nom + ', ' + enseignant.prenom + ' ? Toutes les activités de l\'enseignant seront supprimées.'" [modalId]="'deleteModal' + enseignant.id" (removeItem)="deleteEnseignant($event)"></app-delete-modal>
+    </div>
+  </div>
+</div>
+
+<ng-template #message>
+  <div class="container mx-auto p-4">
+    <div class="text-center">
+      <h2 class="text-xl font-bold mb-4">L'enseignant n'a pas été trouvé</h2>
+    </div>
+    <div class="flex flex-col items-center space-y-2">
+      <button class="btn btn-secondary bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded" [routerLink]="['/admin/enseignants']">Retourner vers la liste d'enseignants</button>
+    </div>
+  </div>
+</ng-template>

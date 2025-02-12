@@ -1,0 +1,94 @@
+<div class="mb-3">
+  <ng-container *ngIf="!apercu_exercice; else apercuNumerique">
+    <div class="input-group input-group-sm mb-2">
+      <label for="reponse-{{ question.id }}" class="visually-hidden">Entrez votre réponse ici</label>
+      <input type="number"
+             [id]="'reponse-' + question.id"
+             class="form-control"
+             placeholder="Entrez votre réponse ici"
+             [(ngModel)]="entreUtilisateur"
+             step="any">
+    </div>
+    <div class="d-flex flex-row justify-content-start mt-2">
+      <app-show-etudiant-question-repondre-bouton *ngIf="!isDateEcheanceInPast" [isDisabled]="!entreUtilisateur"
+                                                  [isLoading]="isSubmitting"
+                                                  [visible]="isBoutonRepondreVisible"
+                                                  (repondre)="handleRepondre()">
+      </app-show-etudiant-question-repondre-bouton>
+      <button *ngIf="filteredIndices.length > 0" (click)="openFilteredHintModal()" class="btn button-indice mx-2">
+        Voir Indice
+        <span class="badge-notification">{{ filteredIndices.length }}</span>
+      </button>
+      <!-- Bouton pour voir la solution -->
+      <button *ngIf="solutionVisible"
+              class="btn btn-sm btn-info mx-2"
+              data-bs-toggle="modal"
+              data-bs-target="#solutionModal"
+              (click)="AfficherRender()">
+        Solution
+      </button>
+    </div>
+    <app-indices-modal *ngIf="isModalVisible" [indices]="filteredIndices" (close)="closeModal()" [dictVariables]="dictVariables"></app-indices-modal>
+  </ng-container>
+
+
+  <ng-template #apercuNumerique>
+    <ng-container *ngFor="let reponse of questionNumerique?.reponses; let i = index">
+      <p class="fs-5 fw-normal">
+        solution #{{ i + 1 }}:
+        <span id="formula-{{ reponse.id }}" class="mx-2">
+          <ng-container *ngIf="reponse_apercu && !calculErrorMessage; else chargementOrError">
+            {{ reponse_apercu }}
+            {{ reponse.unite ? reponse.unite : exercice_variables[0].unite }}
+          </ng-container>
+
+          <!-- Template pour les erreurs et le chargement -->
+          <ng-template #chargementOrError>
+            <!-- Erreur -->
+            <ng-container *ngIf="calculErrorMessage; else chargementReponse">
+              <span class="text-danger mt-2" role="alert">
+                {{ calculErrorMessage }}
+              </span>
+            </ng-container>
+
+            <!-- Chargement -->
+            <ng-template #chargementReponse>
+              <span>Chargement...</span>
+            </ng-template>
+          </ng-template>
+        </span>
+      </p>
+    </ng-container>
+  </ng-template>
+
+  
+</div>
+
+<!-- Modal Bootstrap pour afficher la solution -->
+<div class="modal fade" id="solutionModal" tabindex="-1" aria-labelledby="solutionModalLabel" aria-hidden="true" *ngIf="solutionVisible">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="solutionModalLabel">Solution à la question numérique</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Affichage de la réponse -->
+        <p><strong>Réponse : </strong><span [innerHTML]="sanitizedReponse ?? 'Réponse non disponible'"></span></p>
+
+        <!-- Affichage de la démarche -->
+        <p *ngIf="questionNumerique?.demarche; else pasDeDemarche">
+          <strong>Démarche : </strong>
+          <span class="safe-html-content" [innerHTML]="sanitizedDemarche"></span>
+        </p>
+        <ng-template #pasDeDemarche>
+          <p><em>Aucune démarche fournie pour cette question.</em></p>
+        </ng-template>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+

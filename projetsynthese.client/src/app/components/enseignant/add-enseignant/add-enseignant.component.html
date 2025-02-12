@@ -1,0 +1,37 @@
+<div class="d-flex justify-content-center align-items-center flex-column mt-2">
+
+  <form [formGroup]="enseignantForm" (ngSubmit)="onSubmit()" class="w-50">
+
+    <div class="form-group mb-2">
+      <label for="noEnseignant">Numéro Enseignant</label>
+      <input type="text" class="form-control" id="noEnseignant" formControlName="noEnseignant" required minlength="4" maxlength="4">
+      <div *ngIf="NoEnseignant?.invalid && NoEnseignant?.touched" class="text-danger">
+        <div *ngIf="NoEnseignant?.errors?.['required']">Le noEnseignant est requis</div>
+        <div *ngIf="NoEnseignant?.errors?.['minlength']">Le noEnseignant doit avoir au moins 4 caractères</div>
+        <div *ngIf="NoEnseignant?.errors?.['maxlength']">Le noEnseignant doit être d'une longueur d'au moins 4 caractères</div>
+      </div>
+    </div>
+
+    <div class="form-group mb-2">
+      <label for="nom">Nom</label>
+      <input type="text" class="form-control" id="nom" formControlName="nom" required minlength="3">
+      <div *ngIf="nom?.invalid && nom?.touched" class="text-danger">
+        <div *ngIf="nom?.errors?.['required']">Le nom est requis</div>
+        <div *ngIf="nom?.errors?.['minlength']">Le nom doit avoir au moins 2 caractères</div>
+      </div>
+    </div>
+
+    <div class="form-group mb-2">
+      <label for="prenom">Prénom</label>
+      <input type="text" class="form-control" id="prenom" formControlName="prenom" required minlength="3">
+
+      <div *ngIf="prenom?.invalid && prenom?.touched" class="text-danger">
+        <div *ngIf="prenom?.errors?.['required']">Le prenom est requis</div>
+        <div *ngIf="prenom?.errors?.['minlength']">Le prenom doit avoir au moins 2 caractères</div>
+      </div>
+    </div>
+
+    <button type="submit" id="liveToastBtn" class="btn btn-primary">Ajouter Enseignant</button>
+    <app-sucess-modal [message]="'Le nouvel enseignant a été ajouté avec succèes!'"></app-sucess-modal>
+  </form>
+</div>

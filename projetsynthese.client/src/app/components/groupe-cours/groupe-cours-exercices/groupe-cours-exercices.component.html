@@ -1,0 +1,71 @@
+<div class="groupe-cours container mt-4 custom-container">
+
+  <!-- breadcrumb -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item" *ngIf="currentUrl === 'etudiant'"><a href="/etudiant/{{ breadcrumbUrl ?? null }}">{{ breadcrumbText ?? null}}</a></li>
+      <li class="breadcrumb-item" *ngIf="currentUrl === 'enseignant'"><a href="/enseignant/{{ breadcrumbUrl ?? null }}">{{ breadcrumbText ?? null }}</a></li>
+      <li class="breadcrumb-item" *ngIf="currentUrl === 'enseignant' && groupeCours"><a href="/enseignant/groupecours/afficher/{{groupeId}}">{{groupeCours.nom}}</a></li>
+      <li class="breadcrumb-item active">{{activite?.nom}}</li>
+    </ol>
+  </nav>
+
+  <!-- titre du groupe cours -->
+  <div class="banner bg-primary text-white p-4">
+    <h1>{{ activite?.nom }}</h1>
+  </div>
+
+  <div class="container-fluid py-2 my-2 d-flex flex-row justify-content-end align-items-center">
+    <!-- boutton pour ajouter un exercice -->
+    <a class="btn btn-primary me-2" [routerLink]="['/enseignant/exercice/ajouter', groupeCours?.id, activite?.id]">
+      Ajouter un exercice
+    </a>
+    <ng-container *ngIf="exercices && exercices.length > 1">
+      <!-- Icone pour filtrer les activites disponibles -->
+      <button class="btn btn-outline-secondary me-5" title="Filtrer" type="button" id="dropdownFilterActiviteMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-sort-down-alt"></i>
+      </button>
+      <ul class="dropdown-menu text-center text-secondary" aria-labelledby="dropdownFilterActiviteMenuButton">
+        <li>
+          <button class="dropdown-item" (click)="filtrerListe('defaut')">défaut</button>
+        </li>
+        <li>
+          <button class="dropdown-item" (click)="filtrerListe('alpha-asc')">A-Z<i class="bi bi-sort-alpha-down ms-1"></i></button>
+        </li>
+        <li>
+          <button class="dropdown-item" (click)="filtrerListe('alpha-desc')">Z-A<i class="bi bi-sort-alpha-down-alt ms-1"></i></button>
+        </li>
+      </ul>
+    </ng-container>
+  </div>
+
+  <div class="container-fluid">
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="d-flex justify-content-center align-items-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="sr-only"></span>
+      </div>
+    </div>
+
+    <!-- Exercices list -->
+    <div *ngIf="!isLoading">
+      <ng-container *ngIf="exercices && exercices.length > 0; else noExercices">
+        <div *ngFor="let exercice of exercices; let i = index;">
+          <app-activite-archive-card [numero]="exercice.numeroExercice ?? 0" [exercice]="exercice" (supprimerExerciceSuccess)="onSupprimerExerciceSuccess($event)"></app-activite-archive-card>
+        </div>
+      </ng-container>
+
+      <ng-template #noExercices>
+        <div class="text-center">
+          <p>Aucun exercice trouvé pour cette activité.</p>
+        </div>
+      </ng-template>
+
+      <ng-template #noQuestions>
+        <div class="text-center">
+          <p>Aucun question trouvé pour cette exercice.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

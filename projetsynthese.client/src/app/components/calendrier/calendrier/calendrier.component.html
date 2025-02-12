@@ -1,0 +1,189 @@
+<div class="container mt-3">
+  <!-- Boutons de navigation et sélecteur de vue -->
+  <div class="row align-items-center mb-4" role="navigation" aria-label="Navigation du calendrier">
+    <div class="col-1 ps-0">
+      <button class="btn btn-link text-decoration-none" mwlCalendarPreviousView [view]="view" [(viewDate)]="viewDate" aria-label="Vue précédente">
+        <i class="bi bi-chevron-left fs-1" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="col-10 text-center">
+      <h1 class="display-4 mb-0" aria-live="polite">
+        {{ viewDate | calendarDate:(view + 'ViewTitle'):'fr-CA' }}
+      </h1>
+    </div>
+    <div class="col-1 text-end pe-0">
+      <button class="btn btn-link text-decoration-none" mwlCalendarNextView [view]="view" [(viewDate)]="viewDate" aria-label="Vue suivante">
+        <i class="bi bi-chevron-right fs-1" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+
+
+  <hr class="my-4 border-2">
+
+  <!-- Boutons de navigation -->
+  <div class="row mb-3 align-items-center">
+    <div class="col-auto me-3 mb-2 mb-md-0">
+      <button type="button" class="btn btn-outline-secondary"
+              mwlCalendarToday
+              [(viewDate)]="viewDate">
+        Aujourd'hui
+      </button>
+    </div>
+    <div class="col-auto mb-2 mb-md-0">
+      <div class="form-check form-switch">
+        <!--Mise en commentaire car cette fonctionnalité n'a pas été developpé, à voir prochaines mise a jour-->
+        <!--             Remplacé par des notifications automatiques deux jours avant la remise              --> 
+        <!--<input class="form-check-input" type="checkbox" id="automaticReminder">
+        <label class="form-check-label" for="automaticReminder">
+          Rappel automatique aux deux jours
+        </label>-->
+      </div>
+    </div>
+    <div class="col"></div>
+    <div class="col-auto mb-2 mb-md-0">
+      <div class="btn-group" role="group">
+        <button id="monthButton" type="button" class="btn btn-outline-secondary"
+                (click)="view = calendarView.Month"
+                [ngClass]="{'active': view === calendarView.Month}">
+          Mois
+        </button>
+        <button id="weekButton" type="button" class="btn btn-outline-secondary"
+                (click)="view = calendarView.Week"
+                [ngClass]="{'active': view === calendarView.Week}">
+          Semaine
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4 border-2">
+
+  <!-- Vues du calendrier -->
+  <div>
+    <div [ngSwitch]="view" class="h-100 calendar-container">
+      <mwl-calendar-month-view *ngSwitchCase="calendarView.Month"
+                               [viewDate]="viewDate"
+                               [events]="events"
+                               (eventClicked)="openEventDialog($event.event)">
+      </mwl-calendar-month-view>
+
+      <mwl-calendar-week-view *ngSwitchCase="calendarView.Week"
+                              [viewDate]="viewDate"
+                              [events]="events"
+                              (eventClicked)="openEventDialog($event.event)"
+                              [hourSegments]="1">
+      </mwl-calendar-week-view>
+    </div>
+  </div>
+  <p class="mt-3 text-secondary">Un rappel automatique vous sera envoyé 2 jours avant la date limite de remise d'une activité. Pour configurer des rappels personnalisés, cliquez sur l'activité correspondante</p>
+
+  <!-- Modal -->
+  <div class="modal fade" #rappelModal tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header justify-content-between">
+          <div class="row">
+            <div class="text-center col-2">
+              <i class="bi bi-bell fs-1"></i>
+            </div>
+            <div class="col-10">
+              <h1 class="modal-title fs-5" id="deleteModalLabel">
+                <a (click)="navigateToActivity(selectedEvent?.id)"
+                   class="text-body cursor-pointer"
+                   style="font-weight: bold; transition: color 0.3s;">
+                  {{ titre }}
+                </a>
+              </h1>
+              <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                Modification rappel activité - {{ remise }} -
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="align-items-center">
+            <div *ngIf="eventHasEnded" class="alert alert-danger">
+              Cette activité a déjà dépassé la date limite.
+            </div>
+
+            <div *ngIf="!eventHasEnded">
+              <div *ngIf="rappels.length === 0" class="alert alert-warning">
+                Aucun rappel n'a été enregistré.
+              </div>
+
+              <div *ngFor="let rappel of rappels; let i = index" class="mb-3">
+                <div class="row align-items-start">
+                  <div class="col-5">
+                    <label for="timeInput{{i}}" class="visually-hidden">Temps en unités</label>
+                    <input type="number"
+                           id="timeInput{{i}}"
+                           [(ngModel)]="rappel.time"
+                           (ngModelChange)="modifierRappel(rappel)"
+                           class="form-control"
+                           placeholder="Temps"
+                           #timeInput="ngModel"
+                           required
+                           min="1"
+                           max="100" />
+                    <div *ngIf="timeInput.invalid && (timeInput.dirty || timeInput.touched)" class="text-danger mt-1">
+                      <div *ngIf="timeInput.errors?.['required']">Le temps est requis.</div>
+                      <div *ngIf="timeInput.errors?.['min']">Le temps doit être positif.</div>
+                      <div *ngIf="timeInput.errors?.['max']">Le temps maximum autorisé est de 100.</div>
+                    </div>
+                  </div>
+                  <div class="col-5">
+                    <label for="timeFrameInput{{i}}" class="visually-hidden">Sélectionnez la durée.</label>
+                    <select [(ngModel)]="rappel.timeFrame"
+                            (ngModelChange)="modifierRappel(rappel)"
+                            id="timeFrameInput{{i}}"
+                            class="form-control"
+                            #timeFrameInput="ngModel"
+                            required>
+                      <option [ngValue]="null" selected>Selectionnez une option</option>
+                      <option [ngValue]="TimeFrame.Minute">Minute(s)</option>
+                      <option [ngValue]="TimeFrame.Heure">Heure(s)</option>
+                      <option [ngValue]="TimeFrame.Jour">Jour(s)</option>
+                    </select>
+                    <div *ngIf="timeFrameInput.invalid && (timeFrameInput.dirty || timeFrameInput.touched)" class="text-danger mt-1">
+                      <div *ngIf="timeFrameInput.errors?.['required']">La durée de temps est requise.</div>
+                    </div>
+                  </div>
+                  <div class="col-2 text-center">
+                    <button (click)="deleteRappel(rappel)"
+                            class="btn btn-danger"
+                            [disabled]="timeInput.invalid || timeFrameInput.invalid">
+                      -
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+
+              <div class="row">
+                <div class="col text-right">
+                  <button (click)="ajouterRappel()" class="btn btn-primary" [disabled]="!isRappelsValide()">+</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button *ngIf="!eventHasEnded" type="button" class="btn btn-primary" (click)="onConfirm()" [disabled]="!isRappelsValide()">
+            Confirmer
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Afficher le message de succès -->
+  <app-sucess-modal message="Les rappels ont bien été modifiés"></app-sucess-modal>
+  <app-failed-modal message="Erreur durant la modification du rappel, veuillez vérifier que les dates choisies soient cohérentes et ressayer"></app-failed-modal>
+</div>

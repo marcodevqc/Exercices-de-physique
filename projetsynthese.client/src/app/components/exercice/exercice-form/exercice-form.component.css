@@ -1,0 +1,22 @@
+.small-input {
+  width: 80px; /* Adjust the size as needed */
+}
+
+
+
+.safe-html-content img {
+  max-width: 20%;
+  height: auto;
+  border-radius: 5px;
+  margin: 10px 0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-extra-wide {
+  max-width: 90%; /* Adjust percentage as needed */
+}
+
+.text-danger {
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}

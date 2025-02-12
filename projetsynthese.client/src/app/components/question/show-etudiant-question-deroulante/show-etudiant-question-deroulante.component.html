@@ -1,0 +1,61 @@
+<div class="mb-3">
+  <ng-container *ngIf="!apercu_exercice; else apercuDeroulante">
+    <div class="container-fluid d-flex flex-row align-items-center flex-wrap">
+      <ng-container *ngFor="let segment of segmentsTexte; let i = index">
+        <span [innerHTML]="segment"></span>
+
+        <ng-container *ngIf="i < positionInput.length">
+          <select [name]="'reponse-' + question.id"
+                  [id]="'reponse-' + question.id + '-' + positionInput[i]"
+                  class="form-control form-control-sm mx-1 w-auto"
+                  [(ngModel)]="reponses[i]">
+            <option value="" disabled selected>Selectionner une option</option>
+            <option *ngFor="let reponse of getReponseAtPosition(i)" [value]="reponse.valeur">
+              {{ reponse.valeur }}
+            </option>
+          </select>
+        </ng-container>
+      </ng-container>
+
+    </div>
+
+
+    <div class="d-flex flex-row justify-content-start mt-2">
+
+      <app-show-etudiant-question-repondre-bouton *ngIf="!isDateEcheanceInPast" [isDisabled]="!isEntreeValide"
+                                                  [isLoading]="isSubmitting"
+                                                  [visible]="isBoutonRepondreVisible"
+                                                  (repondre)="handleRepondre()">
+      </app-show-etudiant-question-repondre-bouton>
+      <button *ngIf="filteredIndices.length > 0" (click)="openFilteredHintModal()" class="btn button-indice mx-2">
+        Voir Indice
+        <span class="badge-notification">{{ filteredIndices.length  }}</span>
+      </button>
+    </div>
+
+    <app-indices-modal *ngIf="isModalVisible" [indices]="filteredIndices" (close)="closeModal()" [dictVariables]="dictVariables"></app-indices-modal>
+
+  </ng-container>
+
+
+  <!-- Montrer si en mode apercu pour l'enseignant -->
+  <ng-template #apercuDeroulante>
+    <div class="container-fluid d-flex flex-row justify-content-center align-items-center flex-wrap">
+      <ng-container *ngFor="let segment of segmentsTexte; let i = index">
+        <span [innerHTML]="segment"></span>
+        <ng-container *ngIf="i < positionInput.length">
+          <select class="form-control form-control-sm mx-1 w-auto">
+            <option *ngFor="let reponse of getReponseAtPosition(i)"
+                    [value]="reponse.valeur"
+                    [selected]="reponse.isAnswer"
+                    (change)="$event.preventDefault()"
+                    [ngClass]="{ 'text-success fw-bold': reponse.isAnswer }">
+              {{ reponse.valeur }}
+            </option>
+          </select>
+        </ng-container>
+      </ng-container>
+    </div>
+  </ng-template>
+
+</div>

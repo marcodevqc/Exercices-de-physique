@@ -1,0 +1,33 @@
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#groupeRejoindreModal">
+  Rejoindre un groupe
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="groupeRejoindreModal" tabindex="-1" aria-labelledby="groupeRejoindreModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="groupeRejoindreModalLabel">
+          Rejoindre un groupe
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" #btnClose></button>
+      </div>
+      <div class="modal-body">
+        <form id="groupeRejoindreForm" (ngSubmit)="groupeRejoindreFormSubmit(btnClose)" #groupeRejoindreForm="ngForm">
+          <div>
+            <label for="GroupeCode" class="form-label">Entrez le code d'invitation du groupe</label>
+            <input type="text" name="GroupeCode" #groupeCode class="form-control" id="GroupeCode" required>
+            <div class="form-text">Votre enseignant devrait vous avoir partagé un code d'invitation.</div>
+            <div class="form-text text-danger" *ngIf="errorMessage">{{errorMessage}}</div>
+
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" form="groupeRejoindreForm" class="btn btn-primary" [disabled]="!groupeRejoindreForm.valid">Rejoindre un groupe</button>
+      </div>
+    </div>
+  </div>
+</div>

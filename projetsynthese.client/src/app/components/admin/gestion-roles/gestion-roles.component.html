@@ -1,0 +1,90 @@
+<div class="container mt-5">
+  <h1 class="text-start">Gestion des rôles</h1>
+
+  <div class="row mb-2 align-items-center">
+    <div class="col-md-9">
+      <h2 class="text-start">Administrateurs</h2>
+    </div>
+    <div class="col-md-3">
+      <label for="administrateurRecherche" class="visually-hidden">Chercher un administrateur</label>
+      <input type="text"
+             id="administrateurRecherche"
+             class="form-control"
+             placeholder="Rechercher un administrateur..."
+             [(ngModel)]="administrateurTermeRecherche"
+             (ngModelChange)="refreshAdministrateursFiltre()" />
+    </div>
+  </div>
+
+  <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+    <table class="table table-bordered mb-4">
+      <thead>
+        <tr>
+          <th>Numéro</th>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let enseignant of administrateursFiltrer">
+          <td>{{ enseignant.noEnseignant }}</td>
+          <td>{{ enseignant.nom }}</td>
+          <td>{{ enseignant.prenom }}</td>
+          <td>
+            <button class="btn btn-danger" data-bs-toggle="modal" attr.data-bs-target="#roleModal{{enseignant.id}}">
+              Retirer administrateur
+            </button>
+            <app-dual-action-modal [item]="enseignant" [button_left_class_type]="'btn-danger'" [button_right_class_type]="'btn-secondary'" [message]="'Êtes-vous certain de vouloir retirer le rôle d\'administrateur à ' + enseignant.prenom + ' ' + enseignant.nom + ' ?'" [modalId]="'roleModal' + enseignant.id" [titre]="'Avertissement'" [button_right_titre]="'Annuler'" [button_left_titre]="'Retirer'" (button_left_action)="changeRole(enseignant, false)"></app-dual-action-modal>
+          </td>
+        </tr>
+        <tr *ngIf="administrateursFiltrer.length == 0">
+          <td colspan="4" class="text-center">Aucun administrateur trouvé.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row mb-2 align-items-center">
+    <div class="col-md-9">
+      <h2 class="text-start">Enseignants</h2>
+    </div>
+    <div class="col-md-3">
+      <label for="enseignantRecherche" class="visually-hidden">Chercher un enseignant</label>
+      <input type="text"
+              id="enseignantRecherche"
+              class="form-control"
+              placeholder="Rechercher un enseignant..."
+              [(ngModel)]="enseignantTermeRecherche"
+              (ngModelChange)="refreshEnseignantsFiltre()" />
+    </div>
+  </div>
+  <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Numéro</th>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let enseignant of enseignantsFiltrer">
+          <td>{{ enseignant.noEnseignant }}</td>
+          <td>{{ enseignant.nom }}</td>
+          <td>{{ enseignant.prenom }}</td>
+          <td>
+            <button class="btn btn-success" data-bs-toggle="modal" attr.data-bs-target="#roleModal{{enseignant.id}}">
+              Ajouter administrateur
+            </button>
+            <app-dual-action-modal [item]="enseignant" [button_left_class_type]="'btn-danger'" [button_right_class_type]="'btn-secondary'" [message]="'Êtes-vous certain de vouloir attribuer le rôle d\'administrateur à ' + enseignant.prenom + ' ' + enseignant.nom + ' ?'" [modalId]="'roleModal' + enseignant.id" [titre]="'Avertissement'" [button_right_titre]="'Annuler'" [button_left_titre]="'Ajouter'" (button_left_action)="changeRole(enseignant, true)"></app-dual-action-modal>
+          </td>
+        </tr>
+        <tr *ngIf="enseignantsFiltrer.length == 0">
+          <td colspan="4" class="text-center">Aucun enseignant trouvé.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addGraphiqueModal">Ajouter un graphique</button>
+
+<!-- Modal -->
+<div class="modal fade" id="addGraphiqueModal" tabindex="-1" aria-labelledby="addGraphiqueModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header sticky-top bg-white">
+        <h2 class="modal-title fs-5" id="addGraphiqueModalLabel">Ajouter un graphique</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex flex-wrap gap-3">
+
+          <div *ngFor="let graph of graphs" class="card clickable" [ngClass]="{'selected': selectedGraph === graph}" (click)="SelectGraph(graph)">
+            <div class="card-header">
+              {{ graph.title }}
+            </div>
+            <div class="card-body">
+              <img [src]="graph.img" class="graph" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer sticky-bottom bg-white">
+        <div *ngFor="let string of selectedGraph.vars" class="input-group mb-3">
+          <label class="input-group-text" for="">{{ string }}</label>
+          <input type="text" class="form-control" id="">
+        </div>
+
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary">Ajouter un graphique</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+.scroll-content {
+  display: flex;
+  justify-content: flex-start;
+  flex-grow: 1;
+  overflow-x: auto;
+  position: relative;
+  scrollbar-width: thin; 
+}
+
+#message_diagram {
+  padding-left: 3rem;
+  padding-right: 3rem;
+  min-width: 24rem;
+  min-height: 28rem;
+
+}
+
+.text-bleu {
+  color: #84a1fa
+}
+
+.bg-light-empty {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}
+

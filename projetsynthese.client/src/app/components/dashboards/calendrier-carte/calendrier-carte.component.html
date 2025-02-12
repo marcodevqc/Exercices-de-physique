@@ -1,0 +1,50 @@
+<div class="">
+  <div *ngIf="recordEstVide; else activites_a_afficher">
+    <p class="h4 text-secondary-emphasis text-decoration-underline">Il n'y a aucun événement à afficher pour le moment!</p>
+  </div>
+
+  <ng-template>
+    <!--Affichage des activitées s'il y en a a afficher'-->
+  </ng-template>
+  <ng-template #activites_a_afficher>
+    <div class="row overflow-hidden " #scrollContainer (wheel)="onScroll($event)">
+      <div *ngFor="let element of clesActivites" class="carte">
+
+        <!--Carte-->
+        <div class="me-5 mb-5 mt-5">
+
+          <ng-template>
+            <!--Affichage hier, aujourdhui ou demain selon la date-->
+          </ng-template>
+          <p class="h3 text-bg-primary m-0" *ngIf="element === getString(hier); else bloc_aujourdui">Hier</p>
+
+          <ng-template #bloc_aujourdui>
+            <p class="h3 text-bg-primary m-0" *ngIf="element === getString(aujourdhui); else bloc_demain">Aujourdhui</p>
+          </ng-template>
+
+          <ng-template #bloc_demain>
+            <p class="h3 text-bg-primary m-0" *ngIf="element === getString(demain); else bloc_final">Demain</p>
+          </ng-template>
+
+          <ng-template #bloc_final>
+            <p class="h3 text-bg-primary m-0">{{element | date:'d MMMM y'}}</p>
+          </ng-template>
+
+          <div *ngFor="let activite of activites_[element]; let i = index">
+            <div class="accordion" [attr.id]="'accordeon-' + i">
+              <app-accordeon-item [accordeonTexteBouton]="activite.nom"
+                                  [idCollapse]="getString(activite.id)"
+                                  [dateLimite]="getString(activite.dateEcheance)"
+                                  [idActivite]="activite.id"
+                                  [datePulication]="getString(activite.datePublication)"
+                                  >
+              </app-accordeon-item>
+            </div>
+            
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

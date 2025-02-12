@@ -1,0 +1,403 @@
+<div class="container-fluid my-2">
+  <form class="container-fluid" (ngSubmit)="onSubmit()" novalidate>
+    <div class=" row">
+      <!-- Colonne exercice -->
+      <div class="col-md-6 col-sm-12 my-3 my-lg-0">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-start">
+              <h2 *ngIf="!exercice" class="display-6 text-primary">{{ modeModifier ? 'Modifier exercice' : 'Créer exercice ' + numeroExercice }}</h2>
+              <h2 *ngIf="exercice" class="display-6 text-primary">Exercice {{ exercice.numeroExercice }}</h2>
+            </div>
+
+            <!-- Titre -->
+            <div class="mb-4">
+              <h3 class="text-secondary"><label for="titre">Titre *</label></h3>
+              <input type="text" id="titre" [(ngModel)]="titre" name="titre" class="form-control" placeholder="Entrez le titre de l'exercice ici" />
+              <div *ngIf="submitted && errorsForm.titre" class="text-danger mt-1">
+                Le titre est requis.
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <!-- Éditeur de texte enrichi -->
+              <div class="d-flex flex-row justify-content-start align-items-center">
+                <h3 class="text-secondary">Énoncé</h3>
+                <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Veuillez entrer l'énoncé de l'exercice ici. Utilisez les outils de formatage pour enrichir votre texte."></span>
+              </div>
+              <label for="enonce" class="form-label text-muted"></label>
+              <app-rich-text-box id="enonce" #enonce [editorModules]="{
+                toolbar: [
+                  ['bold', 'italic', 'underline'],
+                  ['link', 'image'],
+                  [{ list: 'ordered' }, { list: 'bullet' }]
+                ]
+              }"
+                                 [(editorContent)]="editorContent">
+              </app-rich-text-box>
+              <div *ngIf="submitted && errorsForm.enonce" class="text-danger mt-1">
+                L'énoncé est requis.
+              </div>
+
+
+
+              <!-- Bouton pour la clavier katex -->
+              <div class="mt-2 d-flex flex-row justify-content-start align-items-center">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#keyboardLatexModal"
+                        (click)="setWhereIsRTB('enonce')">
+                  Créer formule Latex
+                </button>
+                <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Clavier pour ajouter une formule Latex dans l'énoncé de l'exercice."></span>
+              </div>
+            </div>
+
+            <!-- Formulaire d'ajout de variables -->
+            <div>
+              <div class="d-flex flex-row justify-content-start align-items-center">
+                <h3 class="text-secondary">Gestion des variables</h3>
+                <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Ajoutez des variables pour personnaliser les valeurs de l'exercice."></span>
+              </div>
+
+              <!-- Ranger nom et unité-->
+              <div class="row">
+
+                <!-- champ nom -->
+                <div class="col-sm-6 col-md-12 col-lg-6 mb-3">
+
+                  <!-- Liaison du champ nom avec le clavier -->
+                  <div class="input-group">
+
+                    <!-- Nom -->
+                    <input id="variable" class="form-control" type="text" placeholder="Nom"
+                           [(ngModel)]="newVarNom" name="newVarNom" title="Nom de la variable">
+
+                    <!-- Symbole de racine carrée pour le clavier -->
+                    <span class="input-group-text text-primary"
+                          (click)="setWhereIsRTB('variable')"
+                          data-bs-toggle="modal"
+                          data-bs-target="#keyboardLatexModal"
+                          role="button"
+                          title="Créer formule Latex"
+                          style="cursor: pointer;">
+                      √
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Champ unité -->
+                <div class="col-sm-6 col-md-12 col-lg-6 mb-3">
+                  <select class="form-select"
+                          id="unite"
+                          name="unite"
+                          [(ngModel)]="newVarUnite"
+                          [class.is-invalid]="submitted && errors.unite">
+                    <option value="">Sélectionner une unité</option>
+                    <option *ngFor="let unite of unites" [value]="unite.nom">
+                      {{unite.nom}}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Ranger valeurs min et max-->
+              <div class="row">
+
+                <!-- Min -->
+                <div class="col-sm-6 col-md-12 col-lg-6 mb-3">
+                  <input class="form-control" type="number" placeholder="Min"
+                         [(ngModel)]="newVarMin" name="newVarMin" title="Valeur minimale">
+                </div>
+
+                <!-- Max -->
+                <div class="col-sm-6 col-md-12 col-lg-6 mb-3">
+                  <!-- Valeur Max -->
+                  <input class="form-control" type="number" placeholder="Max"
+                         [(ngModel)]="newVarMax" name="newVarMax" title="Valeur maximale">
+                </div>
+              </div>
+
+              <!-- Incrément -->
+              <div class="row mb-3">
+                <div class="col-md-12">
+                  <input class="form-control" type="number" placeholder="Incrément"
+                         [(ngModel)]="newVarIncrement" name="newVarIncrement"
+                         title="Incrément entre la valeur minimale et maximale possible">
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-outline-primary mb-3" (click)="ajouterVariable()">Ajouter une variable</button>
+
+
+              <!-- Bloc d'erreurs -->
+              <div *ngIf="submitted && (errors.nom || errors.min || errors.max || errors.increment || errors.unite)" class="alert alert-danger mt-3">
+                <ul>
+                  <li *ngIf="errors.nom">{{ errors.nom }}</li>
+                  <li *ngIf="errors.min">{{ errors.min }}</li>
+                  <li *ngIf="errors.max">{{ errors.max }}</li>
+                  <li *ngIf="errors.increment">{{ errors.increment }}</li>
+                  <li *ngIf="errors.unite">{{ errors.unite }}</li>
+                </ul>
+              </div>
+
+              <!-- Liste des variables ajoutées -->
+              <div>
+                <div class="d-flex flex-row justify-content-start align-items-center">
+                  <h4 class="text-secondary">Variables ajoutées</h4>
+                  <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Ajoutez des variables pour personnaliser les valeurs de l'exercice."></span>
+                </div>
+
+                <ng-container *ngIf="variables.length > 0; else noVariables">
+                  <ul class="list-group p-0">
+                    <li class="list-group-item p-3" *ngFor="let variable of variables; let i = index">
+                      <div class="row g-3">
+                        <!-- Nom variable -->
+                        <div class="col-12 col-sm-6 col-md-2">
+                          <div class="form-floating">
+                            <input class="form-control" type="text" id="inputVariableNom{{i}}"
+                                   [(ngModel)]="variable.nom" name="variableNom{{i}}"
+                                   placeholder="Nom"
+                                   [class.is-invalid]="submitted && (!variable.nom || !isAlpha(variable.nom))"
+                                   [class.is-valid]="variable.nom && !submitted && isAlpha(variable.nom)"
+                                   required>
+                            <label for="inputVariableNom{{i}}">Nom</label>
+                          </div>
+                        </div>
+
+                        <!-- Valeur Min -->
+                        <div class="col-12 col-sm-6 col-md-2">
+                          <div class="form-floating">
+                            <input class="form-control" type="number" id="inputVariableMin{{i}}"
+                                   [(ngModel)]="variable.min" name="variableMin{{i}}"
+                                   placeholder="Min"
+                                   [class.is-invalid]="submitted && (variable.min >= variable.max || variable.min === null || variable.min === undefined) && variable.nom"
+                                   [class.is-valid]="variable.min > 0 && variable.min !== null && variable.min !== undefined && !submitted"
+                                   required>
+                            <label for="inputVariableMin{{i}}">Min</label>
+                          </div>
+                        </div>
+
+                        <!-- Valeur Max -->
+                        <div class="col-12 col-sm-6 col-md-2">
+                          <div class="form-floating">
+                            <input class="form-control" type="number" id="inputVariableMax{{i}}"
+                                   [(ngModel)]="variable.max" name="variableMax{{i}}"
+                                   placeholder="Max"
+                                   [class.is-invalid]="submitted && (variable.max <= variable.min || variable.max === null || variable.max === undefined) && variable.nom"
+                                   [class.is-valid]="variable.max > 0 && variable.max !== null && variable.max !== undefined && !submitted"
+                                   required>
+                            <label for="inputVariableMax{{i}}">Max</label>
+                          </div>
+                        </div>
+
+                        <!-- Incrément -->
+                        <div class="col-12 col-sm-6 col-md-2">
+                          <div class="form-floating">
+                            <input class="form-control" type="number" id="inputVariableIncrement{{i}}"
+                                   [(ngModel)]="variable.increment" name="variableIncrement{{i}}"
+                                   placeholder="Incrément"
+                                   [class.is-invalid]="submitted && (variable.increment === null || variable.increment <= 0 || variable.increment === undefined)"
+                                   [class.is-valid]="variable.increment !== null && variable.increment !== undefined && !submitted"
+                                   required>
+                            <label for="inputVariableIncrement{{i}}">Incrément</label>
+                          </div>
+                        </div>
+
+                        <!-- Unité -->
+                        <div class="col-12 col-sm-6 col-md-2">
+                          <div class="form-floating">
+                            <input class="form-control" type="text" id="inputVariableUnite{{i}}"
+                                   [(ngModel)]="variable.unite" name="variableUnite{{i}}"
+                                   placeholder="Unité"
+                                   [class.is-invalid]="submitted && !variable.unite"
+                                   [class.is-valid]="variable.unite && !submitted"
+                                   required>
+                            <label for="inputVariableUnite{{i}}">Unité</label>
+                          </div>
+                        </div>
+
+                        <!-- Bouton supprimer -->
+                        <div class="col-12 col-sm-6 col-md-2">
+                          <div class="d-flex align-items-center justify-content-center h-100">
+                            <button type="button" class="btn btn-outline-danger" #openModalBtn>
+                              <i class="bi bi-trash"></i> Supprimer
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <app-modal dataSize="m" [dataTriggerButton]="openModalBtn" dataTitle="Supression d'une variable">
+                        Êtes-vous certain de vouloir supprimer la variable <b>{{ variable.nom }}</b>?
+                        <button #ConfirmButton ngConfirmButton type="button" class="btn btn-danger" (click)="supprimerVariable(variable)">Supprimer</button>
+                      </app-modal>
+
+                      <!-- Messages d'erreurs -->
+                      <div *ngIf="submitted && !variable.nom" class="invalid-feedback">
+                        Le nom de la variable est requis.
+                      </div>
+                      <div *ngIf="submitted && !isAlpha(variable.nom)" class="invalid-feedback">
+                        Le nom de la variable ne peut pas être un chiffre.
+                      </div>
+                      <div *ngIf="submitted && (variable.min >= variable.max)" class="invalid-feedback">
+                        La valeur minimale doit être inférieure à la valeur maximale.
+                      </div>
+                      <div *ngIf="submitted && (variable.max <= variable.min) && variable.nom" class="invalid-feedback">
+                        La valeur maximale doit être supérieure à la valeur minimale.
+                      </div>
+                      <div *ngIf="submitted && (variable.increment === null || variable.increment === undefined)" class="invalid-feedback">
+                        L'incrément est requis.
+                      </div>
+                      <div *ngIf="submitted && (variable.increment <= 0)" class="invalid-feedback">
+                        L'incrément doit être supérieur à 0.
+                      </div>
+                      <div *ngIf="submitted && !variable.unite" class="invalid-feedback">
+                        L'unité est requise.
+                      </div>
+                    </li>
+                  </ul>
+                </ng-container>
+                <ng-template #noVariables>
+                  <div class="container-fluid text-center">
+                    <p class="fs-6 text-muted">Aucune variable</p>
+                  </div>
+                </ng-template>
+              </div>
+
+              <div *ngFor="let variable of variables">
+                <h5 class="mt-2">Plages d'exclusion pour {{variable.nom}}</h5>
+
+                <form (submit)="ajouterExcludeRange(variable, $event)" class="mt-3">
+                  <div class="row g-3">
+                    <div class="col">
+                      <label class="form-label">Début</label>
+                      <input type="number"
+                             class="form-control"
+                             [(ngModel)]="excludeRangeMap[variable.nom].start"
+                             name="start-{{variable.nom}}">
+                      <div class="text-danger" *ngIf="errorsExcludeRangeMap[variable.nom]?.start">
+                        {{ errorsExcludeRangeMap[variable.nom].start }}
+                      </div>
+                    </div>
+                    <div class="col">
+                      <label class="form-label">Fin</label>
+                      <input type="number"
+                             class="form-control"
+                             [(ngModel)]="excludeRangeMap[variable.nom].end"
+                             name="end-{{variable.nom}}">
+                      <div class="text-danger" *ngIf="errorsExcludeRangeMap[variable.nom]?.end">
+                        {{ errorsExcludeRangeMap[variable.nom].end }}
+                      </div>
+                    </div>
+                    <div class="col-auto d-flex align-items-end">
+                      <button type="submit" class="btn btn-outline-primary">Ajouter plage</button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- Liste des plages d'exclusion existantes -->
+                <div *ngIf="variable.excludeRanges?.length" class="mt-3">
+                  <h6>Plages exclues :</h6>
+                  <ul class="list-group">
+                    <li *ngFor="let range of variable.excludeRanges; let i = index" class="list-group-item d-flex justify-content-between align-items-center">
+                      <span>{{ range.start }} - {{ range.end }}</span>
+                      <div>
+                        <button type="button"
+                                class="btn btn-sm btn-danger"
+                                #openModalExcludeBtn>
+                          Supprimer
+                        </button>
+
+                        <app-modal dataSize="m"
+                                   [dataTriggerButton]="openModalExcludeBtn"
+                                   dataTitle="Suppression d'une plage d'exclusion">
+                          Êtes-vous certain de vouloir supprimer la plage d'exclusion <b>{{ range.start }} - {{ range.end }}</b> de la variable <b>{{ variable.nom }}</b>?
+                          <button #ConfirmButton
+                                  ngConfirmButton
+                                  type="button"
+                                  class="btn btn-danger"
+                                  (click)="supprimerExcludeRange(variable, i)">
+                            Supprimer
+                          </button>
+                        </app-modal>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne questions -->
+      <div class="col-md-6 col-sm-12">
+        <div class="card shadow-sm">
+          <div class="card-body px-1 py-1">
+            <div class="d-flex flex-row justify-content-start align-items-center">
+              <h4 class="text-primary px-2 py-1">Questions</h4>
+              <span class="ms-2 bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Les questions de l'exercice seront affichés ici."></span>
+            </div>
+
+            <ng-container *ngIf="liste_ajout_question && liste_ajout_question.length > 0">
+              <!-- Boucle d'affichage des questions -->
+              <ng-container *ngFor="let question of liste_ajout_question; let i = index">
+                <app-ajout-question-carte [question]="question" [i]="i" [liste_ajout_question]="liste_ajout_question"></app-ajout-question-carte>
+              </ng-container>
+            </ng-container>
+
+            <ng-container *ngIf="liste_ajout_question && liste_ajout_question.length <= 0">
+              <div class="w-100 d-flex justify-content-center align-items-center">
+                <p class="text-secondary my-5">Aucune question</p>
+              </div>
+            </ng-container>
+
+            <div class="w-100 py-2">
+              <button type="button" (click)="ajoutQuestion()" class="btn btn-primary w-100">Ajouter une question</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-container d-flex justify-content-end mt-4 mb-2 gap-2">
+      <!--<div *ngIf="erreurValidation Question" class="text-danger">
+        Veuillez vérifier les questions
+      </div>-->
+      <input type="button" (click)="retour()" class="btn btn-secondary" value="Retour">
+      <button type="submit" class="btn btn-primary">
+        Sauvegarder
+      </button>
+    </div>
+  </form>
+
+  <!-- modal pour apercu -->
+  <div *ngIf="isModalOpen" class="modal fade show" id="ApercuModal" tabindex="-1" aria-labelledby="ApercuModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="true">
+    <div class="modal-dialog modal-extra-wide">
+      <div class="modal-content">
+
+        <!-- Modal Header with Close Button -->
+        <div class="modal-header">
+          <h1 class="modal-title fs-6 text-secondary" id="ApercuModalLabel">Aperçu de l'exercice sauvegardé</h1>
+          <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()"></button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+          <app-apercu-modal [exercice]="apercuExercice" [liste_questions]="liste_ajout_question"></app-apercu-modal>
+        </div>
+
+        <!-- Modal Footer with Close Button -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Fermer</button>
+          <button type="button" (click)="retour()" class="btn btn-primary">Terminer</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clavier Latex -->
+<app-keyboard-latex (formuleKatex)="setFormuleKatex($event)" id="keyboard_rtx"></app-keyboard-latex>
+<!-- Ne pas retirer car c'est necessaire -->
+<div id="whereIsRTB" class="d-none"></div>

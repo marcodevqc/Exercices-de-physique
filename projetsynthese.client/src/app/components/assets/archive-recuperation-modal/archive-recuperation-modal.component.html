@@ -1,0 +1,19 @@
+<div class="modal fade" attr.id="{{ modalId }}" tabindex="-1" aria-labelledby="archvRecupModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 *ngIf="modalMode == 'archive'" class="modal-title fs-5" id="archvRecupModalLabel">Voulez-vous archiver cette activité?</h1>
+        <h1 *ngIf="modalMode == 'recuperation'" class="modal-title fs-5" id="archvRecupModalLabel">Voulez-vous récuperer cette activité?</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {{ message }}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button *ngIf="modalMode == 'archive'" type="button" (click)="archvItem()" class="btn btn-info" data-bs-dismiss="modal">Archiver</button>
+        <button *ngIf="modalMode == 'recuperation'" type="button" (click)="recupItem()" class="btn btn-info" data-bs-dismiss="modal">Rétablir</button>
+      </div>
+    </div>
+  </div>
+</div>

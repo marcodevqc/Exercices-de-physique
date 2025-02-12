@@ -1,0 +1,52 @@
+<p>question-form</p>
+<!--
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header">
+      {{ estModifier ? 'Modifier une Question' : 'Ajouter une Question' }}
+    </div>
+    <div class="card-body">
+      <form #form="ngForm" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label for="enonce" class="form-label">Énoncé</label>
+          <input type="text"
+                 id="enonce"
+                 [(ngModel)]="question.enonce"
+                 name="enonce"
+                 class="form-control"
+                 required
+                 minlength="2"
+                 maxlength="50"
+                 #enonce="ngModel">
+          <div *ngIf="enonce.invalid && (enonce.dirty || enonce.touched)" class="invalid-feedback">
+            <div *ngIf="enonce.errors?.['required']">Veuillez entrer un énoncé.</div>
+            <div *ngIf="enonce.errors?.['minlength']">L'énoncé doit contenir au moins 2 caractères.</div>
+            <div *ngIf="enonce.errors?.['maxlength']">L'énoncé ne peut pas contenir plus de 50 caractères.</div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="reponse" class="form-label">Réponse</label>
+          <input type="text"
+                 id="reponse"
+                 [(ngModel)]="question.reponse"
+                 name="reponse"
+                 class="form-control"
+                 required
+                 minlength="2"
+                 maxlength="100"
+                 #reponse="ngModel">
+          <div *ngIf="reponse.invalid && (reponse.dirty || reponse.touched)" class="invalid-feedback">
+            <div *ngIf="reponse.errors?.['required']">La question doit avoir une réponse.</div>
+            <div *ngIf="reponse.errors?.['minlength']">La réponse doit contenir au moins 2 caractères.</div>
+            <div *ngIf="reponse.errors?.['maxlength']">La réponse ne peut pas contenir plus de 100 caractères.</div>
+          </div>
+        </div>
+        <button type="submit"
+                class="btn btn-primary"
+                [disabled]="form.invalid">
+          {{ estModifier ? 'Modifier' : 'Ajouter' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>-->

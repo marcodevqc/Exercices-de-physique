@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.784122">
+  <PropertyGroup>
+    <StartupCommand>npm start</StartupCommand>
+    <JavaScriptTestFramework>Jasmine</JavaScriptTestFramework>
+    <!-- Allows the build (or compile) script located on package.json to run on Build -->
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <!-- Folder where production build objects will be placed -->
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\dist\projetsynthese.client\browser\</BuildOutputFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="src\app\pipes\NewFolder\**" />
+    <None Remove="src\assets\**" />
+    <TypeScriptConfiguration Remove="src\app\pipes\NewFolder\**" />
+    <TypeScriptConfiguration Remove="src\assets\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="src\app\components\calendrier\" />
+    <Folder Include="src\app\pipes\groupe-cours\groupe-cours-filtre\" />
+    <Folder Include="src\app\pipes\NewFolder1\" />
+    <Folder Include="src\app\pipes\NewFolder\" />
+    <Folder Include="src\app\services\activite\" />
+    <Folder Include="src\app\services\exerciceInstance\" />
+    <Folder Include="src\app\services\admin\" />
+    <Folder Include="src\app\services\csrf\" />
+    <Folder Include="src\app\services\status\" />
+    <Folder Include="src\app\services\notification\" />
+    <Folder Include="src\app\services\question\" />
+    <Folder Include="src\app\components\groupe-cours\groupe-cours\" />
+    <Folder Include="src\app\services\registre\" />
+    <Folder Include="src\assets\img\" />
+  </ItemGroup>
+</Project>

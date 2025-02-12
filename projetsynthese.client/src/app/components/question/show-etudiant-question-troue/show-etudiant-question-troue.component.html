@@ -1,0 +1,45 @@
+<div class="align-items-center mb-2">
+  <!-- Montrer si en mode aperçu pour l'enseignant -->
+  <ng-container *ngIf="apercu_exercice && questionTroue?.reponses; else showReponseTroue">
+    <div class="container-fluid d-flex flex-row justify-content-center align-items-center flex-wrap">
+      <ng-container *ngFor="let segment of segmentsTexte; let i = index">
+        <span [innerHTML]="segment"></span>
+        <ng-container *ngIf="i < positionInput.length">
+          <span class="mx-1 fw-medium text-success">{{ questionTroue?.reponses?.[i]?.valeur }}</span>
+        </ng-container>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <ng-template #showReponseTroue>
+    <div class="container-fluid d-flex flex-row align-items-center flex-wrap">
+      <ng-container *ngFor="let segment of segmentsTexte; let i = index">
+        <span class="" [innerHTML]="segment"></span>
+        <ng-container *ngIf="i < positionInput.length">
+          <input type="text"
+                 [id]="'reponse-' + question.id + '-' + positionInput[i]"
+                 class="form-control form-control-sm mx-1"
+                 style="width: 120px;"
+                 [(ngModel)]="reponses[i]"
+                 [attr.aria-label]="'Veuillez répondre à cette question ' + (i + 1)" />
+        </ng-container>
+      </ng-container>
+    </div>
+
+    <div class="d-flex flex-row justify-content-start mt-2">
+      <app-show-etudiant-question-repondre-bouton *ngIf="!isDateEcheanceInPast" [isDisabled]="!isEntreeValide"
+                                                  [isLoading]="isSubmitting"
+                                                  [visible]="isBoutonRepondreVisible"
+                                                  (repondre)="handleRepondre()">
+      </app-show-etudiant-question-repondre-bouton>
+      <button *ngIf="filteredIndices.length > 0" (click)="openFilteredHintModal()" class="btn button-indice mx-2">
+        Voir Indice
+        <span class="badge-notification">{{ filteredIndices.length  }}</span>
+      </button>
+    </div>
+
+    <app-indices-modal *ngIf="isModalVisible" [indices]="filteredIndices" (close)="closeModal()" [dictVariables]="dictVariables"></app-indices-modal>
+
+
+  </ng-template>
+</div>

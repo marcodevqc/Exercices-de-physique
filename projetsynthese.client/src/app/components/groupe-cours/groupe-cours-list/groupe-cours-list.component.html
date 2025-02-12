@@ -1,0 +1,169 @@
+<div class="container mt-4">
+
+  <div class="mb-3">
+    <app-groupe-rejoindre-modal *ngIf="role === 'etudiant'"></app-groupe-rejoindre-modal>
+  </div>
+
+  <!-- Search input -->
+  <div class="mb-3 d-flex flex-column flex-lg-row justify-content-center align-items-center">
+    <a *ngIf="role === 'enseignant'" class="btn btn-outline-primary me-2 my-2 my-lg-0 order-1 order-lg-0" title="Créer un groupe" routerLink="/enseignant/groupecours/form">
+      Créer un groupe
+      <i class="bi bi-plus-circle"></i>
+    </a>
+
+    <input type="text" class="form-control w-75 order-0 order-lg-1" placeholder="Rechercher un groupe..." [(ngModel)]="searchTerm">
+  </div>
+
+  <!-- Active Groups -->
+  <h2 class="p-2">Groupes actifs</h2>
+  <div *ngIf="isLoading" class="d-flex justify-content-center align-items-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="sr-only"></span>
+    </div>
+  </div>
+  <div *ngIf="!isLoading" class="row">
+    <div *ngFor="let groupe of groupeCoursList | groupeCoursFiltre:searchTerm:false" class="col-lg-3 col-md-6 mb-3">
+      <div class="card h-100 shadow-sm" style="cursor: pointer;">
+        <!-- Random colored header -->
+        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white">
+          <!-- Title of the group floats left -->
+          <div>
+            <!-- Group name -->
+            <a [routerLink]="[lienGroupeCours, groupe.id]" class="text-white text-decoration-none">
+              <span class="fs-4">{{ groupe.nom }}</span>
+            </a>
+            <!-- Code and group number -->
+            <p class="m-0">{{ groupe.code }} - gr. {{ groupe.numgroupe }}</p>
+          </div>
+
+          <!-- Dropdown menu for options -->
+          <div *ngIf="role !== 'etudiant'" class="dropdown">
+            <i class="bi bi-three-dots" role="button" data-bs-toggle="dropdown" aria-expanded="false"></i>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" [routerLink]="['/enseignant/groupecours/form', groupe.id]">Modifier</a></li>
+              <li>
+                <a class="dropdown-item" role="button" (click)="openArchiveModal(groupe, deleteModal)">
+                  Archiver
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" role="button" ngxClipboard [cbContent]="groupe.lien">Copier le code</a>
+              </li>
+              <li>
+                <a class="dropdown-item text-danger" role="button" (click)="openDeleteModal(groupe, deleteModal)">Supprimer</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card-body" [routerLink]="[lienGroupeCours, groupe.id]">
+          <div *ngIf="role !== 'etudiant'">
+            <h4 class="card-title">{{ groupe.lien }}</h4>
+            <p class="card-text">
+              Campus: {{ groupe.campus }} <br />
+              Étudiants: {{ getStudentCount(groupe) }} <br />
+              Niveau: {{ getSnLevel(groupe.sn) }} <br />
+              Activités: {{ getActivityCount(groupe) }} <br />
+            </p>
+          </div>
+          <div *ngIf="lienGroupeCours === '/etudiant/groupecours/afficher'">
+            <p class="card-text">
+              Campus: {{ groupe.campus }} <br />
+              Activités: {{ getActivityCount(groupe) }} <br />
+              Niveau: {{ getSnLevel(groupe.sn) }} <br />
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="hasArchivedGroups()">
+    <!-- Archived Groups -->
+    <h2 class="mt-4">Groupes archivés</h2>
+    <div class="row">
+      <div *ngFor="let groupe of groupeCoursList | groupeCoursFiltre:searchTerm:true" class="col-lg-3 col-md-6 mb-3">
+        <div class="card h-100 shadow-sm" style="cursor: pointer; opacity: 0.7;">
+          <!-- Random colored header -->
+          <div class="card-header d-flex justify-content-between align-items-center bg-secondary text-white">
+            <!-- Title of the group floats left -->
+            <div>
+              <!-- Group name -->
+              <a [routerLink]="[lienGroupeCours, groupe.id]" class="text-white text-decoration-none">
+                <span class="fs-4">{{ groupe.nom }} (Archivé)</span>
+              </a>
+              <!-- Code and group number -->
+              <p class="m-0">{{ groupe.code }} - {{ groupe.numgroupe }}</p>
+            </div>
+
+            <!-- Dropdown menu for options -->
+            <div *ngIf="role !== 'etudiant'" class="dropdown">
+              <i class="bi bi-three-dots" role="button" data-bs-toggle="dropdown" aria-expanded="false"></i>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" role="button" (click)="openArchiveModal(groupe, deleteModal)">
+                    Récupérer
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item text-danger" role="button" (click)="openDeleteModal(groupe, deleteModal)">Supprimer</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card-body" [routerLink]="[lienGroupeCours, groupe.id]">
+            <div *ngIf="role !== 'etudiant'">
+              <h4 class="card-title">{{ groupe.lien }}</h4>
+              <p class="card-text">
+                Campus: {{ groupe.campus }} <br />
+                Étudiants: {{ getStudentCount(groupe) }} <br />
+                Niveau: {{ getSnLevel(groupe.sn) }} <br />
+                Activités: {{ getActivityCount(groupe) }} <br />
+              </p>
+            </div>
+            <div *ngIf="lienGroupeCours === '/etudiant/groupecours/afficher'">
+              <p class="card-text">
+                Campus: {{ groupe.campus }} <br />
+                Activités: {{ getActivityCount(groupe) }} <br />
+                Niveau: {{ getSnLevel(groupe.sn) }} <br />
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal supprimer et pour archiver un groupe -->
+<ng-template #deleteModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title" id="modal-basic-title">
+      <div *ngIf="!isArchiving">Suppression de groupe</div>
+      <div *ngIf="isArchiving"> {{ isArchived ? 'Récupération de groupe' : 'Archivage de groupe' }}</div>
+    </h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body text-center">
+    <p *ngIf="!isArchiving">{{ 'Voulez-vous vraiment supprimer ce groupe:' }}</p>
+    <div *ngIf="isArchiving">
+      <p *ngIf="isArchived">Voulez-vous vraiment récupérer ce groupe:</p>
+      <p *ngIf="!isArchived">Voulez-vous vraiment archiver ce groupe:</p>
+    </div>
+
+    <h3>{{ selectedGroupe?.nom }}</h3>
+    <p>{{ selectedGroupe?.code }} - {{ selectedGroupe?.numgroupe }}</p>
+  </div>
+  <div class="modal-footer justify-content-center">
+    <button type="button"
+            class="btn"
+            [ngClass]="{ 'btn-danger': !isArchiving, 'btn-warning': isArchiving }"
+            (click)="isArchiving ? archiveGroupe(modal) : deleteGroupe(modal)">
+      <div *ngIf="!isArchiving">Supprimer</div>
+      <div *ngIf="isArchiving" (click)="archiveGroupe(modal)"> {{ isArchived ? 'Récupérer' : 'Archiver' }}</div>
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+  </div>
+</ng-template>
